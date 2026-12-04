@@ -1,0 +1,512 @@
+import { createInitialDatabase } from '../data/demoData';
+import {
+  ActivityItem,
+  AppPreferences,
+  DiaryCategory,
+  DiaryEntry,
+  Game,
+  GameStatus,
+  MemoryKeeperDatabase,
+  Playthrough,
+  ScreenshotSceneId,
+  UserProfile,
+} from '../types/domain';
+
+const STORAGE_KEY = 'memorykeeper_archive_db_v1';
+
+export interface AddGameInput {
+  title: string;
+  developer: string;
+  releaseYear: number;
+  genres: string[];
+  platform: string;
+  status: GameStatus;
+  dominantColor: string;
+  secondaryColor: string;
+  customCoverUrl?: string;
+  synopsis?: string;
+  initialPlaythroughName?: string;
+  whereILeftOff?: string;
+}
+
+export interface AddDiaryEntryInput {
+  gameId: string;
+  playthroughId: string;
+  content: string;
+  title?: string;
+  category?: DiaryCategory;
+  locationOrCharacter?: string;
+  screenshotSceneId?: ScreenshotSceneId;
+  customScreenshotUrl?: string;
+  screenshotCaption?: string;
+  isPinned?: boolean;
+}
+
+export interface CreatePlaythroughInput {
+  gameId: string;
+  name: string;
+  buildOrStyle?: string;
+  whereILeftOff?: string;
+  hoursPlayed?: number;
+}
+
+export interface MemoryKeeperRepository {
+  loadDatabase(): MemoryKeeperDatabase;
+  saveDatabase(db: MemoryKeeperDatabase): void;
+  resetToDemoData(): MemoryKeeperDatabase;
+  addGame(input: AddGameInput): MemoryKeeperDatabase;
+  updateGameStatus(gameId: string, status: GameStatus): MemoryKeeperDatabase;
+  selectPlaythrough(gameId: string, playthroughId: string): MemoryKeeperDatabase;
+  createPlaythrough(input: CreatePlaythroughInput): MemoryKeeperDatabase;
+  updateWhereILeftOff(
+    gameId: string,
+    playthroughId: string,
+    whereILeftOff: string,
+    nextGoal?: string,
+    hoursPlayed?: number
+  ): MemoryKeeperDatabase;
+  addDiaryEntry(input: AddDiaryEntryInput): MemoryKeeperDatabase;
+  togglePinDiaryEntry(gameId: string, playthroughId: string, entryId: string): MemoryKeeperDatabase;
+  deleteDiaryEntry(gameId: string, playthroughId: string, entryId: string): MemoryKeeperDatabase;
+  updateProfile(profile: Partial<UserProfile>): MemoryKeeperDatabase;
+  updatePreferences(preferences: Partial<AppPreferences>): MemoryKeeperDatabase;
+}
+
+const STATUS_LABELS: Record<GameStatus, string> = {
+  not_started: 'Da iniziare',
+  in_progress: 'In corso',
+  completed: 'Completato',
+  on_hold: 'In pausa',
+  dropped: 'Abbandonato',
+};
+
+export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepository {
+  loadDatabase(): MemoryKeeperDatabase {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const initial = createInitialDatabase();
+        this.saveDatabase(initial);
+        return initial;
+      }
+      const parsed = JSON.parse(raw) as MemoryKeeperDatabase;
+      if (!parsed || !Array.isArray(parsed.games)) {
+        const fallback = createInitialDatabase();
+        this.saveDatabase(fallback);
+        return fallback;
+      }
+      if (!parsed.preferences.language) {
+        parsed.preferences.language = 'it';
+      }
+      if (!parsed.preferences.theme) {
+        parsed.preferences.theme = 'light';
+      }
+      return parsed;
+    } catch {
+      return createInitialDatabase();
+    }
+  }
+
+  saveDatabase(db: MemoryKeeperDatabase): void {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch {
+      // Ignore quota errors in private mode
+    }
+  }
+
+  resetToDemoData(): MemoryKeeperDatabase {
+    const fresh = createInitialDatabase();
+    this.saveDatabase(fresh);
+    return fresh;
+  }
+
+  addGame(input: AddGameInput): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    const gameId = `game-${Date.now()}`;
+    const playthroughId = `pt-${Date.now()}`;
+    const slug = input.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '');
+
+    const initialPlaythrough: Playthrough = {
+      id: playthroughId,
+      gameId,
+      name: input.initialPlaythroughName?.trim() || 'Prima Partita',
+      buildOrStyle: input.platform,
+      startedAt: now,
+      updatedAt: now,
+      hoursPlayed: 0,
+      whereILeftOff:
+        input.whereILeftOff?.trim() ||
+        'Appena aggiunto all’archivio personale. Annota qui il tuo primo punto di ripresa quando inizi la sessione.',
+      nextGoal: 'Iniziare l’esplorazione e registrare le prime impressioni.',
+      isCompleted: input.status === 'completed',
+      entries: [],
+    };
+
+    const newGame: Game = {
+      id: gameId,
+      slug: slug || gameId,
+      title: input.title.trim(),
+      developer: input.developer.trim() || 'Studio Indipendente',
+      releaseYear: input.releaseYear || new Date().getFullYear(),
+      genres: input.genres.length > 0 ? input.genres : ['Avventura'],
+      platform: input.platform.trim() || 'PC',
+      status: input.status,
+      dominantColor: input.dominantColor || '#7c6af2',
+      secondaryColor: input.secondaryColor || '#d4a359',
+      coverTheme: 'custom-archive',
+      customCoverUrl: input.customCoverUrl?.trim() || undefined,
+      synopsis:
+        input.synopsis?.trim() ||
+        'Archivio di memoria personale dedicato a questo titolo. Ogni partita mantiene i propri ricordi e punti di ripresa.',
+      playthroughs: [initialPlaythrough],
+      activePlaythroughId: playthroughId,
+      lastUpdatedAt: now,
+    };
+
+    const newActivity: ActivityItem = {
+      id: `act-${Date.now()}`,
+      gameId,
+      gameTitle: newGame.title,
+      gameCoverTheme: newGame.coverTheme,
+      gameCustomCoverUrl: newGame.customCoverUrl,
+      playthroughName: initialPlaythrough.name,
+      type: 'event',
+      title: `Aggiunto "${newGame.title}" alla libreria (${STATUS_LABELS[input.status]})`,
+      detail: `Inizializzata la scheda di memoria con la run "${initialPlaythrough.name}".`,
+      sourceLabel: 'Libreria personale',
+      timestamp: now,
+    };
+
+    const nextDb: MemoryKeeperDatabase = {
+      ...db,
+      games: [newGame, ...db.games],
+      activities: [newActivity, ...db.activities],
+    };
+
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  updateGameStatus(gameId: string, status: GameStatus): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    let targetGame: Game | undefined;
+
+    const games = db.games.map((game) => {
+      if (game.id !== gameId) return game;
+      targetGame = {
+        ...game,
+        status,
+        lastUpdatedAt: now,
+      };
+      return targetGame;
+    });
+
+    const activities = [...db.activities];
+    if (targetGame) {
+      activities.unshift({
+        id: `act-${Date.now()}`,
+        gameId: targetGame.id,
+        gameTitle: targetGame.title,
+        gameCoverTheme: targetGame.coverTheme,
+        gameCustomCoverUrl: targetGame.customCoverUrl,
+        type: 'event',
+        title: `Stato aggiornato in "${STATUS_LABELS[status]}"`,
+        detail: `Lo stato in libreria di ${targetGame.title} è stato modificato dal giocatore.`,
+        sourceLabel: 'Stato libreria',
+        timestamp: now,
+      });
+    }
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games, activities };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  selectPlaythrough(gameId: string, playthroughId: string): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const games = db.games.map((game) => {
+      if (game.id !== gameId) return game;
+      const exists = game.playthroughs.some((pt) => pt.id === playthroughId);
+      if (!exists) return game;
+      return {
+        ...game,
+        activePlaythroughId: playthroughId,
+      };
+    });
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  createPlaythrough(input: CreatePlaythroughInput): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    const newPtId = `pt-${Date.now()}`;
+    let targetGame: Game | undefined;
+
+    const games = db.games.map((game) => {
+      if (game.id !== input.gameId) return game;
+      const newPt: Playthrough = {
+        id: newPtId,
+        gameId: game.id,
+        name: input.name.trim(),
+        buildOrStyle: input.buildOrStyle?.trim() || undefined,
+        startedAt: now,
+        updatedAt: now,
+        hoursPlayed: input.hoursPlayed ?? 0,
+        whereILeftOff:
+          input.whereILeftOff?.trim() ||
+          'Nuova partita avviata. Scrivi qui dove ti sei fermato al termine della sessione.',
+        nextGoal: 'Definire la direzione iniziale di questa partita.',
+        isCompleted: false,
+        entries: [],
+      };
+      targetGame = {
+        ...game,
+        playthroughs: [...game.playthroughs, newPt],
+        activePlaythroughId: newPtId,
+        lastUpdatedAt: now,
+      };
+      return targetGame;
+    });
+
+    const activities = [...db.activities];
+    if (targetGame) {
+      activities.unshift({
+        id: `act-${Date.now()}`,
+        gameId: targetGame.id,
+        gameTitle: targetGame.title,
+        gameCoverTheme: targetGame.coverTheme,
+        gameCustomCoverUrl: targetGame.customCoverUrl,
+        playthroughName: input.name.trim(),
+        type: 'session',
+        title: `Iniziata nuova partita: "${input.name.trim()}"`,
+        detail: input.buildOrStyle
+          ? `Configurazione / Stile: ${input.buildOrStyle}`
+          : 'Nuovo diario multi-playthrough separato.',
+        sourceLabel: 'Gestione partite',
+        timestamp: now,
+      });
+    }
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games, activities };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  updateWhereILeftOff(
+    gameId: string,
+    playthroughId: string,
+    whereILeftOff: string,
+    nextGoal?: string,
+    hoursPlayed?: number
+  ): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    let targetGame: Game | undefined;
+    let targetPtName = '';
+
+    const games = db.games.map((game) => {
+      if (game.id !== gameId) return game;
+      const playthroughs = game.playthroughs.map((pt) => {
+        if (pt.id !== playthroughId) return pt;
+        targetPtName = pt.name;
+        return {
+          ...pt,
+          whereILeftOff: whereILeftOff.trim(),
+          nextGoal: nextGoal !== undefined ? nextGoal.trim() : pt.nextGoal,
+          hoursPlayed: hoursPlayed !== undefined ? hoursPlayed : pt.hoursPlayed,
+          updatedAt: now,
+        };
+      });
+      targetGame = {
+        ...game,
+        playthroughs,
+        lastUpdatedAt: now,
+      };
+      return targetGame;
+    });
+
+    const activities = [...db.activities];
+    if (targetGame) {
+      activities.unshift({
+        id: `act-${Date.now()}`,
+        gameId: targetGame.id,
+        gameTitle: targetGame.title,
+        gameCoverTheme: targetGame.coverTheme,
+        gameCustomCoverUrl: targetGame.customCoverUrl,
+        playthroughName: targetPtName,
+        type: 'session',
+        title: 'Aggiornato promemoria "Dove mi ero fermato"',
+        detail: whereILeftOff.trim().slice(0, 140) + (whereILeftOff.trim().length > 140 ? '…' : ''),
+        sourceLabel: 'Ripresa rapida',
+        timestamp: now,
+      });
+    }
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games, activities };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  addDiaryEntry(input: AddDiaryEntryInput): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    const category: DiaryCategory = input.category || 'note';
+
+    const newEntry: DiaryEntry = {
+      id: `entry-${Date.now()}`,
+      playthroughId: input.playthroughId,
+      gameId: input.gameId,
+      category,
+      title: input.title?.trim() || undefined,
+      content: input.content.trim(),
+      locationOrCharacter: input.locationOrCharacter?.trim() || undefined,
+      screenshotSceneId: input.screenshotSceneId,
+      customScreenshotUrl: input.customScreenshotUrl?.trim() || undefined,
+      screenshotCaption: input.screenshotCaption?.trim() || undefined,
+      createdAt: now,
+      isPinned: Boolean(input.isPinned),
+    };
+
+    let targetGame: Game | undefined;
+    let targetPtName = '';
+
+    const games = db.games.map((game) => {
+      if (game.id !== input.gameId) return game;
+      const playthroughs = game.playthroughs.map((pt) => {
+        if (pt.id !== input.playthroughId) return pt;
+        targetPtName = pt.name;
+        return {
+          ...pt,
+          updatedAt: now,
+          entries: [newEntry, ...pt.entries],
+        };
+      });
+      targetGame = {
+        ...game,
+        playthroughs,
+        lastUpdatedAt: now,
+      };
+      return targetGame;
+    });
+
+    const activities = [...db.activities];
+    if (targetGame) {
+      const activityType = category === 'event' ? 'event' : 'manual_note';
+      const heading = newEntry.title
+        ? `Nuovo ricordo nel diario: "${newEntry.title}"`
+        : 'Annotato un nuovo ricordo nel diario personale';
+
+      activities.unshift({
+        id: `act-${Date.now()}`,
+        gameId: targetGame.id,
+        gameTitle: targetGame.title,
+        gameCoverTheme: targetGame.coverTheme,
+        gameCustomCoverUrl: targetGame.customCoverUrl,
+        playthroughName: targetPtName,
+        type: activityType,
+        title: heading,
+        detail:
+          newEntry.content.slice(0, 145) + (newEntry.content.length > 145 ? '…' : ''),
+        sourceLabel: 'Diario personale',
+        timestamp: now,
+      });
+    }
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games, activities };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  togglePinDiaryEntry(
+    gameId: string,
+    playthroughId: string,
+    entryId: string
+  ): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const games = db.games.map((game) => {
+      if (game.id !== gameId) return game;
+      return {
+        ...game,
+        playthroughs: game.playthroughs.map((pt) => {
+          if (pt.id !== playthroughId) return pt;
+          return {
+            ...pt,
+            entries: pt.entries.map((entry) =>
+              entry.id === entryId ? { ...entry, isPinned: !entry.isPinned } : entry
+            ),
+          };
+        }),
+      };
+    });
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  deleteDiaryEntry(
+    gameId: string,
+    playthroughId: string,
+    entryId: string
+  ): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const games = db.games.map((game) => {
+      if (game.id !== gameId) return game;
+      return {
+        ...game,
+        playthroughs: game.playthroughs.map((pt) => {
+          if (pt.id !== playthroughId) return pt;
+          return {
+            ...pt,
+            entries: pt.entries.filter((entry) => entry.id !== entryId),
+          };
+        }),
+      };
+    });
+
+    const nextDb: MemoryKeeperDatabase = { ...db, games };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  updateProfile(profileUpdates: Partial<UserProfile>): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const nextDb: MemoryKeeperDatabase = {
+      ...db,
+      profile: {
+        ...db.profile,
+        ...profileUpdates,
+      },
+    };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  updatePreferences(prefUpdates: Partial<AppPreferences>): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const nextDb: MemoryKeeperDatabase = {
+      ...db,
+      preferences: {
+        ...db.preferences,
+        ...prefUpdates,
+        privacy: {
+          ...db.preferences.privacy,
+          ...(prefUpdates.privacy || {}),
+        },
+      },
+    };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+}
+
+export const memoryKeeperRepository = new LocalStorageMemoryKeeperRepository();
