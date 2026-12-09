@@ -118,6 +118,7 @@ function localizeGeneratedGameText(game: Game, lang: AppLanguage): Game {
     ...game,
     developer:
       game.developer === 'Studio Indipendente' ? 'Independent Studio' : game.developer,
+    genres: game.genres.length === 1 && game.genres[0] === 'Avventura' ? ['Adventure'] : game.genres,
     synopsis: game.synopsis === defaultSynopsisIt ? defaultSynopsisEn : game.synopsis,
     playthroughs: game.playthroughs.map((pt) => ({
       ...pt,
