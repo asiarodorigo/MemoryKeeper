@@ -280,10 +280,7 @@ export const SettingsPage: React.FC = () => {
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
                 <p className="text-sm font-medium text-white">
-                  {t(
-                    'Lingua dell’applicazione / Interface Language',
-                    'Interface Language / Lingua dell’applicazione'
-                  )}
+                  {t('Lingua dell’applicazione', 'Interface Language')}
                 </p>
                 <p className="mt-0.5 text-xs text-archive-muted">
                   {t(
