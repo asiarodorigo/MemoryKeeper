@@ -65,14 +65,14 @@ export const LibraryPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen pb-16">
-      {/* Ambient Glow sottile in hover */}
+      {/* Ambient Glow dinamico in base al titolo in hover */}
       {preferences.ambientGlow && (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed top-0 right-0 z-0 h-[420px] w-[560px] rounded-full blur-[150px] transition-all duration-700"
+          className="pointer-events-none fixed top-0 right-0 z-0 h-[440px] w-[620px] rounded-full blur-[140px] transition-all duration-700"
           style={{
             backgroundColor: activeAmbientColor,
-            opacity: hoveredGame ? 0.1 : 0.0,
+            opacity: hoveredGame ? 0.24 : 0.0,
           }}
         />
       )}
@@ -229,55 +229,73 @@ export const LibraryPage: React.FC = () => {
             </div>
           </div>
         ) : viewMode === 'poster' ? (
-          /* Griglia 2 colonne, copertine verticali radius 12px, titolo grassetto + stato grigio senza badge */
-          <div className="grid grid-cols-2 gap-5 sm:gap-7">
-            {filteredGames.map((game) => (
-              <article
-                key={game.id}
-                onMouseEnter={() => setHoveredGame(game)}
-                onMouseLeave={() => setHoveredGame(null)}
-                onClick={() => navigate({ page: 'game-detail', gameId: game.id })}
-                className="group cursor-pointer"
-              >
-                <div
-                  className="poster-sheen relative aspect-[2/3] w-full overflow-hidden bg-archive-surface transition-transform duration-300 group-hover:-translate-y-1"
-                  style={{ borderRadius: '12px' }}
-                >
-                  <GameCoverArt
-                    theme={game.coverTheme}
-                    title={game.title}
-                    developer={game.developer}
-                    releaseYear={game.releaseYear}
-                    dominantColor={game.dominantColor}
-                    secondaryColor={game.secondaryColor}
-                    customCoverUrl={game.customCoverUrl}
-                    className="h-full w-full transition-transform duration-700 group-hover:scale-[1.03]"
-                  />
-                </div>
-
-                <div className="mt-3">
-                  <h3 className="font-bold text-archive-text">{game.title}</h3>
-                  <p className="mt-1 text-sm text-archive-muted">
-                    {STATUS_LABELS_I18N[game.status][language]}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          /* Vista Editoriale (mantenuta) */
-          <div className="grid gap-6 sm:grid-cols-2">
+          /* Griglia 3 colonne per fila con copertine più piccole e ordinate */
+          <div className="grid max-w-4xl grid-cols-3 gap-4 sm:gap-6">
             {filteredGames.map((game) => {
-              const activePt =
-                game.playthroughs.find((pt) => pt.id === game.activePlaythroughId) ||
-                game.playthroughs[0];
+              const isHovered = hoveredGame?.id === game.id;
               return (
                 <article
                   key={game.id}
                   onMouseEnter={() => setHoveredGame(game)}
                   onMouseLeave={() => setHoveredGame(null)}
                   onClick={() => navigate({ page: 'game-detail', gameId: game.id })}
-                  className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-archive-border bg-archive-surface p-4 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:p-5"
+                  className="group max-w-[220px] cursor-pointer"
+                >
+                  <div
+                    className="poster-sheen relative aspect-[2/3] w-full overflow-hidden border bg-archive-surface transition-all duration-300 group-hover:-translate-y-1"
+                    style={{
+                      borderRadius: '12px',
+                      borderColor: isHovered ? game.dominantColor : 'var(--border-glass)',
+                      boxShadow: isHovered
+                        ? `0 14px 32px -10px ${game.dominantColor}55`
+                        : undefined,
+                    }}
+                  >
+                    <GameCoverArt
+                      theme={game.coverTheme}
+                      title={game.title}
+                      developer={game.developer}
+                      releaseYear={game.releaseYear}
+                      dominantColor={game.dominantColor}
+                      secondaryColor={game.secondaryColor}
+                      customCoverUrl={game.customCoverUrl}
+                      className="h-full w-full transition-transform duration-700 group-hover:scale-[1.03]"
+                    />
+                  </div>
+
+                  <div className="mt-2.5">
+                    <h3
+                      className="text-sm font-bold leading-snug text-archive-text transition-colors sm:text-base"
+                      style={{ color: isHovered ? game.dominantColor : undefined }}
+                    >
+                      {game.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-archive-muted sm:text-sm">
+                      {STATUS_LABELS_I18N[game.status][language]}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        ) : (
+          /* Vista Editoriale (mantenuta con palette abbinata al titolo) */
+          <div className="grid gap-6 sm:grid-cols-2">
+            {filteredGames.map((game) => {
+              const activePt =
+                game.playthroughs.find((pt) => pt.id === game.activePlaythroughId) ||
+                game.playthroughs[0];
+              const isHovered = hoveredGame?.id === game.id;
+              return (
+                <article
+                  key={game.id}
+                  onMouseEnter={() => setHoveredGame(game)}
+                  onMouseLeave={() => setHoveredGame(null)}
+                  onClick={() => navigate({ page: 'game-detail', gameId: game.id })}
+                  className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-archive-surface p-4 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:p-5"
+                  style={{
+                    borderColor: isHovered ? `${game.dominantColor}88` : 'var(--border-glass)',
+                  }}
                 >
                   <div
                     className="poster-sheen relative mx-auto aspect-[2/3] w-36 shrink-0 overflow-hidden sm:mx-0"
@@ -312,8 +330,17 @@ export const LibraryPage: React.FC = () => {
                       )}
 
                       {activePt && (
-                        <div className="mt-3.5 rounded-xl border border-archive-border bg-archive-bg p-3.5">
-                          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-archive-muted">
+                        <div
+                          className="mt-3.5 rounded-xl border bg-archive-bg p-3.5"
+                          style={{
+                            borderColor: `${game.dominantColor}45`,
+                            backgroundColor: `${game.dominantColor}12`,
+                          }}
+                        >
+                          <div
+                            className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest"
+                            style={{ color: game.dominantColor }}
+                          >
                             <IconCompass className="h-3.5 w-3.5" />
                             <span>{t('Dove mi ero fermato', 'Where I left off')}</span>
                           </div>
@@ -328,7 +355,10 @@ export const LibraryPage: React.FC = () => {
                       <span>
                         {activePt?.entries.length ?? 0} {t('ricordi in questa partita', 'memories in this playthrough')}
                       </span>
-                      <span className="font-medium text-archive-text">
+                      <span
+                        className="font-medium"
+                        style={{ color: game.dominantColor }}
+                      >
                         {t('Apri diario →', 'Open diary →')}
                       </span>
                     </div>

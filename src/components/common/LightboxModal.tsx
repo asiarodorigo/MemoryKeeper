@@ -34,7 +34,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ item, onClose }) =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl animate-fadeIn"
+      className="force-dark-context fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-xl animate-fadeIn"
       role="dialog"
       aria-modal="true"
       aria-label={`${t('Screenshot a schermo intero', 'Full-screen screenshot')}: ${item.title}`}

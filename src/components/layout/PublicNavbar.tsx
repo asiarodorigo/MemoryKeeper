@@ -15,7 +15,7 @@ export const PublicNavbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#09090c]/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-archive-border bg-archive-surface/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <BrandLogo
           onClick={() => navigate({ page: 'landing' })}

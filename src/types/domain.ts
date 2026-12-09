@@ -126,6 +126,23 @@ export interface PrivacyPreferences {
   localBackupReminder: boolean;
 }
 
+export interface CustomThemePalette {
+  accent: string;
+  accentSoft: string;
+  accentMemory: string;
+  accentMemorySoft: string;
+  border: string;
+}
+
+export interface CustomThemeSettings {
+  enabled: boolean;
+  imageDataUrl?: string;
+  applyToWholeApp: boolean; // previsto per sviluppo futuro
+  intensity: number; // 0-100
+  blurPx: number; // 0-12
+  palette: CustomThemePalette | null;
+}
+
 export interface AppPreferences {
   language: AppLanguage;
   theme: AppTheme;
@@ -133,6 +150,7 @@ export interface AppPreferences {
   serifDiaryFont: boolean;
   defaultLibraryView: LibraryViewMode;
   privacy: PrivacyPreferences;
+  customTheme: CustomThemeSettings;
 }
 
 export interface AuthSession {

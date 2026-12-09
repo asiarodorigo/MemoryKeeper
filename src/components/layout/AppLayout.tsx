@@ -28,9 +28,20 @@ interface NavItem {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { route, navigate, profile, logout, t } = useMemoryKeeper();
+  const { route, navigate, profile, logout, t, preferences } = useMemoryKeeper();
   const [tabletCollapsed, setTabletCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const customTheme = preferences.customTheme;
+  const customThemeActive = Boolean(customTheme?.enabled && customTheme.imageDataUrl);
+  const customThemeStyle: React.CSSProperties | undefined = customThemeActive && customTheme.palette
+    ? ({
+        ['--accent-ui' as string]: customTheme.palette.accent,
+        ['--accent-ui-soft' as string]: customTheme.palette.accentSoft,
+        ['--accent-memory' as string]: customTheme.palette.accentMemory,
+        ['--accent-memory-soft' as string]: customTheme.palette.accentMemorySoft,
+        ['--border-memory' as string]: customTheme.palette.border,
+      } as React.CSSProperties)
+    : undefined;
 
   const navItems: NavItem[] = [
     {
@@ -97,9 +108,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     });
 
   return (
-    <div className="archive-noise min-h-screen bg-archive-bg text-archive-text flex flex-col md:flex-row">
+    <div
+      className="archive-noise min-h-screen bg-archive-bg text-archive-text flex flex-col md:flex-row"
+      style={customThemeStyle}
+    >
       {/* HEADER MOBILE (< md) */}
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-archive-border bg-archive-surface px-4 py-3 md:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-archive-border bg-archive-surface/90 backdrop-blur-md px-4 py-3 md:hidden">
         <BrandLogo onClick={() => handleNavClick({ page: 'library' })} />
         <div className="flex items-center gap-2">
           <LanguageSwitcher compact />
@@ -295,11 +309,35 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       </aside>
 
       {/* CONTENUTO + FOOTER */}
-      <div className="flex flex-1 flex-col min-w-0">
+      <div className="relative flex-1 min-w-0 flex flex-col">
+        {customThemeActive && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            <div
+              className="absolute inset-0 bg-cover bg-center"
+              style={{
+                backgroundImage: `url(${customTheme.imageDataUrl})`,
+                filter: `blur(${customTheme.blurPx}px) saturate(0.9)`,
+                transform: 'scale(1.04)',
+                opacity: Math.max(0.12, Math.min(0.72, customTheme.intensity / 100)),
+              }}
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  preferences.theme === 'dark'
+                    ? `linear-gradient(to bottom, rgba(10,10,12,${0.35 + (100 - customTheme.intensity) * 0.002}) 0%, rgba(10,10,12,${0.62 + (100 - customTheme.intensity) * 0.002}) 100%)`
+                    : `linear-gradient(to bottom, rgba(227,211,179,${0.30 + (100 - customTheme.intensity) * 0.002}) 0%, rgba(227,211,179,${0.62 + (100 - customTheme.intensity) * 0.002}) 100%)`,
+              }}
+            />
+          </div>
+        )}
+        <div className="relative z-10 flex flex-1 flex-col min-w-0">
         <main className="flex-1 min-w-0">{children}</main>
-        <footer className="w-full border-t border-archive-border bg-archive-surface py-5 text-center text-sm text-archive-muted">
+        <footer className="w-full border-t border-archive-border bg-archive-surface/90 backdrop-blur-sm py-5 text-center text-sm text-archive-muted">
           {t('MemoryKeeper — Un posto per i tuoi ricordi.', 'MemoryKeeper — Un posto per i tuoi ricordi.')}
         </footer>
+        </div>
       </div>
     </div>
   );

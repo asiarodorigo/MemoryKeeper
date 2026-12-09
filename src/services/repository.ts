@@ -1,4 +1,4 @@
-import { createInitialDatabase } from '../data/demoData';
+import { createInitialDatabase, DEMO_ACTIVITIES, DEMO_GAMES } from '../data/demoData';
 import {
   ActivityItem,
   AppPreferences,
@@ -95,12 +95,77 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         this.saveDatabase(fallback);
         return fallback;
       }
+      // Sincronizza copertine e palette colore dei titoli demo se mancanti in localStorage
+      let didBackfill = false;
       if (!parsed.preferences.language) {
         parsed.preferences.language = 'it';
       }
       if (!parsed.preferences.theme) {
         parsed.preferences.theme = 'light';
       }
+      if (!parsed.preferences.customTheme) {
+        parsed.preferences.customTheme = {
+          enabled: false,
+          imageDataUrl: undefined,
+          applyToWholeApp: false,
+          intensity: 35,
+          blurPx: 2,
+          palette: null,
+        };
+        didBackfill = true;
+      } else {
+        const ct = parsed.preferences.customTheme as Partial<MemoryKeeperDatabase['preferences']['customTheme']>;
+        if (typeof ct.enabled !== 'boolean') { ct.enabled = false; didBackfill = true; }
+        if (typeof ct.applyToWholeApp !== 'boolean') { ct.applyToWholeApp = false; didBackfill = true; }
+        if (typeof ct.intensity !== 'number') { ct.intensity = 35; didBackfill = true; }
+        if (typeof ct.blurPx !== 'number') { ct.blurPx = 2; didBackfill = true; }
+        if (ct.palette === undefined) { ct.palette = null; didBackfill = true; }
+        parsed.preferences.customTheme = ct as MemoryKeeperDatabase['preferences']['customTheme'];
+      }
+      parsed.games = parsed.games.map((game) => {
+        const demoMatch = DEMO_GAMES.find(
+          (dg) => dg.id === game.id || dg.slug === game.slug
+        );
+        if (!demoMatch) return game;
+        const nextCover = game.customCoverUrl || demoMatch.customCoverUrl;
+        const nextDominant = demoMatch.dominantColor || game.dominantColor;
+        const nextSecondary = demoMatch.secondaryColor || game.secondaryColor;
+        if (
+          nextCover !== game.customCoverUrl ||
+          nextDominant !== game.dominantColor ||
+          nextSecondary !== game.secondaryColor
+        ) {
+          didBackfill = true;
+          return {
+            ...game,
+            customCoverUrl: nextCover,
+            dominantColor: nextDominant,
+            secondaryColor: nextSecondary,
+          };
+        }
+        return game;
+      });
+
+      if (Array.isArray(parsed.activities)) {
+        parsed.activities = parsed.activities.map((act) => {
+          const demoGame = DEMO_GAMES.find((dg) => dg.id === act.gameId);
+          const demoAct = DEMO_ACTIVITIES.find((da) => da.id === act.id);
+          const nextCover =
+            act.gameCustomCoverUrl ||
+            demoAct?.gameCustomCoverUrl ||
+            demoGame?.customCoverUrl;
+          if (nextCover && nextCover !== act.gameCustomCoverUrl) {
+            didBackfill = true;
+            return { ...act, gameCustomCoverUrl: nextCover };
+          }
+          return act;
+        });
+      }
+
+      if (didBackfill) {
+        this.saveDatabase(parsed);
+      }
+
       return parsed;
     } catch {
       return createInitialDatabase();

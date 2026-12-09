@@ -32,7 +32,7 @@ export const LandingPage: React.FC = () => {
 
       <main className="flex-1">
         {/* HERO SCENOGRAFICA CON COMPOSIZIONE A LIVELLI */}
-        <section className="relative overflow-hidden border-b border-white/[0.08] pt-12 pb-20 lg:pt-20 lg:pb-28">
+        <section className="relative overflow-hidden border-b border-archive-border pt-12 pb-20 lg:pt-20 lg:pb-28">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-40 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-amber-500/15 via-indigo-500/15 to-transparent blur-3xl"
@@ -247,7 +247,7 @@ export const LandingPage: React.FC = () => {
         {/* SEZIONE 1: IL PROBLEMA CHE MEMORYKEEPER RISOLVE */}
         <section
           id="problema"
-          className="border-b border-white/[0.08] bg-[#0c0c12] py-20 lg:py-24"
+          className="force-dark-context border-b border-white/[0.08] bg-[#0c0c12] py-20 lg:py-24"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">

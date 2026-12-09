@@ -28,7 +28,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({
 
   if (customCoverUrl && !imgError) {
     return (
-      <div className={`relative overflow-hidden bg-[#12121a] ${className}`}>
+      <div className={`force-dark-context relative overflow-hidden bg-[#12121a] ${className}`}>
         <img
           src={customCoverUrl}
           alt={`Copertina di ${title}`}
@@ -42,7 +42,7 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({
 
   return (
     <div
-      className={`relative select-none overflow-hidden bg-[#0e0e14] ${className}`}
+      className={`force-dark-context relative select-none overflow-hidden bg-[#0e0e14] ${className}`}
       aria-label={`Artwork di ${title}`}
     >
       {theme === 'elden-ring' && (
@@ -267,7 +267,10 @@ export const GameCoverArt: React.FC<GameCoverArtProps> = ({
       {variant === 'poster' && (
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col justify-end p-4">
           {developer && (
-            <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-amber-300/80">
+            <span
+              className="text-[10px] font-medium uppercase tracking-[0.18em]"
+              style={{ color: dominantColor }}
+            >
               {developer} {releaseYear ? `• ${releaseYear}` : ''}
             </span>
           )}

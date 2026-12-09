@@ -9,7 +9,109 @@ import {
   IconTrash,
 } from '../components/common/Icons';
 import { useMemoryKeeper } from '../hooks/useMemoryKeeper';
-import { AppLanguage, LibraryViewMode } from '../types/domain';
+import { AppLanguage, CustomThemePalette, CustomThemeSettings, LibraryViewMode } from '../types/domain';
+
+function clamp(n: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, n));
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const toHex = (v: number) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function mixWithWhite(hex: string, amount: number): string {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return rgbToHex(r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount);
+}
+
+function mixWithBlack(hex: string, amount: number): string {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return rgbToHex(r * (1 - amount), g * (1 - amount), b * (1 - amount));
+}
+
+function extractPaletteFromImage(img: HTMLImageElement): CustomThemePalette {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const size = 24;
+  canvas.width = size;
+  canvas.height = size;
+  if (!ctx) {
+    return {
+      accent: '#8c5f20',
+      accentSoft: 'rgba(140, 95, 32, 0.18)',
+      accentMemory: '#8c5f20',
+      accentMemorySoft: 'rgba(140, 95, 32, 0.18)',
+      border: '#b09260',
+    };
+  }
+  ctx.drawImage(img, 0, 0, size, size);
+  const data = ctx.getImageData(0, 0, size, size).data;
+  let r = 0, g = 0, b = 0, count = 0;
+  let r2 = 0, g2 = 0, b2 = 0, count2 = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3];
+    if (alpha < 40) continue;
+    const rr = data[i];
+    const gg = data[i + 1];
+    const bb = data[i + 2];
+    const brightness = (rr + gg + bb) / 3;
+    r += rr; g += gg; b += bb; count++;
+    if (brightness > 60 && brightness < 220) {
+      r2 += rr; g2 += gg; b2 += bb; count2++;
+    }
+  }
+  const use2 = count2 > 10;
+  const ar = (use2 ? r2 : r) / Math.max(1, use2 ? count2 : count);
+  const ag = (use2 ? g2 : g) / Math.max(1, use2 ? count2 : count);
+  const ab = (use2 ? b2 : b) / Math.max(1, use2 ? count2 : count);
+  const accent = mixWithBlack(rgbToHex(ar, ag, ab), 0.15);
+  const accentMemory = mixWithBlack(rgbToHex(ar, ag, ab), 0.28);
+  const border = mixWithWhite(accentMemory, 0.25);
+  return {
+    accent,
+    accentSoft: `rgba(${clamp(Math.round(ar),0,255)}, ${clamp(Math.round(ag),0,255)}, ${clamp(Math.round(ab),0,255)}, 0.18)`,
+    accentMemory,
+    accentMemorySoft: `rgba(${clamp(Math.round(ar * 0.72),0,255)}, ${clamp(Math.round(ag * 0.72),0,255)}, ${clamp(Math.round(ab * 0.72),0,255)}, 0.20)`,
+    border,
+  };
+}
+
+async function fileToCustomThemeImage(file: File): Promise<{ dataUrl: string; palette: CustomThemePalette }> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error('read-failed'));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('image-load-failed'));
+    image.src = dataUrl;
+  });
+
+  const palette = extractPaletteFromImage(img);
+
+  // Ridimensiona per salvare in localStorage senza esplodere la quota
+  const maxSide = 1600;
+  const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return { dataUrl, palette };
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  const compressed = canvas.toDataURL('image/jpeg', 0.82);
+  return { dataUrl: compressed, palette };
+}
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -37,6 +139,47 @@ export const SettingsPage: React.FC = () => {
 
   const handleLanguageChange = (lang: AppLanguage) => {
     setLanguage(lang);
+  };
+
+  const [customThemeError, setCustomThemeError] = useState<string | null>(null);
+  const customTheme = preferences.customTheme;
+
+  const patchCustomTheme = (patch: Partial<CustomThemeSettings>) => {
+    updatePreferences({
+      customTheme: {
+        ...customTheme,
+        ...patch,
+      },
+    });
+  };
+
+  const handleCustomThemeImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setCustomThemeError(t('Seleziona un file immagine valido.', 'Please select a valid image file.'));
+      return;
+    }
+    setCustomThemeError(null);
+    try {
+      const { dataUrl, palette } = await fileToCustomThemeImage(file);
+      patchCustomTheme({ enabled: true, imageDataUrl: dataUrl, palette });
+    } catch {
+      setCustomThemeError(t('Impossibile caricare l\'immagine. Prova con un altro file.', 'Could not load the image. Try another file.'));
+    }
+  };
+
+  const handleResetCustomTheme = () => {
+    setCustomThemeError(null);
+    patchCustomTheme({
+      enabled: false,
+      imageDataUrl: undefined,
+      applyToWholeApp: false,
+      palette: null,
+      intensity: 35,
+      blurPx: 2,
+    });
   };
 
   const handlePrivacyToggle = (
@@ -288,6 +431,178 @@ export const SettingsPage: React.FC = () => {
                   <span>{t('Vista Editoriale', 'Editorial View')}</span>
                 </button>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 1b. PERSONALIZZAZIONE TEMA (IMMAGINE + PALETTE) */}
+        <section className="glass-panel rounded-3xl p-6 sm:p-8">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <h2 className="text-lg font-semibold text-white">
+                {t('Personalizzazione tema (immagine tua)', 'Theme Personalization (your image)')}
+              </h2>
+              <p className="mt-0.5 text-xs text-archive-muted">
+                {t(
+                  'Carica un\'immagine dal tuo dispositivo: verrà usata come sfondo dell\'area app e i colori del tema si adatteranno automaticamente. Per ora si applica solo all\'area app.',
+                  'Upload an image from your device: it will be used as the app-area background and theme colors will adapt automatically. For now this applies to the app area only.'
+                )}
+              </p>
+            </div>
+            <span className="inline-flex items-center rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
+              {t('Area app', 'App area')}
+            </span>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <div>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-archive-border bg-archive-elevated">
+                {customTheme.imageDataUrl ? (
+                  <>
+                    <img
+                      src={customTheme.imageDataUrl}
+                      alt={t('Anteprima sfondo personalizzato', 'Custom background preview')}
+                      className="h-full w-full object-cover"
+                      style={{ filter: `blur(${customTheme.blurPx}px)`, transform: 'scale(1.04)' }}
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          preferences.theme === 'dark'
+                            ? `linear-gradient(to bottom, rgba(10,10,12,${0.25 + customTheme.intensity / 180}), rgba(10,10,12,${0.55 + customTheme.intensity / 220}))`
+                            : `linear-gradient(to bottom, rgba(227,211,179,${0.18 + customTheme.intensity / 220}), rgba(227,211,179,${0.45 + customTheme.intensity / 180}))`,
+                      }}
+                    />
+                    <div className="absolute bottom-3 left-3 right-3 rounded-lg border border-white/15 bg-black/35 px-2.5 py-2 text-[10px] text-white backdrop-blur-sm">
+                      {t('Anteprima sfondo', 'Background preview')}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex h-full items-center justify-center p-4 text-center text-xs text-archive-muted">
+                    {t('Nessuna immagine selezionata', 'No image selected')}
+                  </div>
+                )}
+              </div>
+
+              <label className="mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-archive-border bg-archive-elevated px-4 py-2.5 text-xs font-semibold text-archive-text transition hover:bg-archive-surface">
+                <span>{customTheme.imageDataUrl ? t('Cambia immagine', 'Change image') : t('Carica immagine', 'Upload image')}</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handleCustomThemeImageUpload} />
+              </label>
+
+              <button
+                type="button"
+                onClick={handleResetCustomTheme}
+                className="mt-2 inline-flex w-full items-center justify-center rounded-xl border border-white/10 bg-transparent px-4 py-2 text-xs text-archive-muted transition hover:text-archive-text"
+              >
+                {t('Ripristina tema predefinito', 'Reset to default theme')}
+              </button>
+
+              {customThemeError && (
+                <p className="mt-2 text-[11px] text-rose-500">{customThemeError}</p>
+              )}
+            </div>
+
+            <div className="space-y-5">
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-white">
+                    {t('Usa immagine come tema personale', 'Use image as personal theme')}
+                  </p>
+                  <p className="mt-0.5 text-xs text-archive-muted">
+                    {t('Applica sfondo e palette estratta dall\'immagine.', 'Apply background and palette extracted from the image.')}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={customTheme.enabled && !!customTheme.imageDataUrl}
+                  onClick={() => patchCustomTheme({ enabled: !(customTheme.enabled && !!customTheme.imageDataUrl) })}
+                  disabled={!customTheme.imageDataUrl}
+                  className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition ${
+                    customTheme.enabled && customTheme.imageDataUrl
+                      ? 'border-amber-300/50 bg-amber-500'
+                      : 'border-white/15 bg-white/10'
+                  } ${!customTheme.imageDataUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                >
+                  <span
+                    className={`inline-block h-5 w-5 transform rounded-full bg-black shadow transition ${
+                      customTheme.enabled && customTheme.imageDataUrl ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="border-t border-white/[0.07] pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-white">{t('Intensità sfondo', 'Background intensity')}</p>
+                  <span className="text-xs text-archive-muted">{customTheme.intensity}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={70}
+                  value={customTheme.intensity}
+                  onChange={(e) => patchCustomTheme({ intensity: Number(e.target.value) })}
+                  className="mt-2 w-full accent-amber-500"
+                />
+                <p className="mt-1 text-[11px] text-archive-muted">
+                  {t('Più alto = immagine più visibile (con overlay per leggibilità).', 'Higher = more visible image (with readability overlay).')}
+                </p>
+              </div>
+
+              <div className="border-t border-white/[0.07] pt-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium text-white">{t('Sfocatura sfondo', 'Background blur')}</p>
+                  <span className="text-xs text-archive-muted">{customTheme.blurPx}px</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={12}
+                  value={customTheme.blurPx}
+                  onChange={(e) => patchCustomTheme({ blurPx: Number(e.target.value) })}
+                  className="mt-2 w-full accent-amber-500"
+                />
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <label className="flex items-start gap-3">
+                    <input
+                      type="checkbox"
+                      checked={false}
+                      disabled
+                      readOnly
+                      className="mt-0.5 h-4 w-4 rounded border-white/20 bg-black/20"
+                    />
+                    <span>
+                      <span className="block text-sm font-medium text-white">
+                        {t('Applica a tutta MemoryKeeper (anche landing/login)', 'Apply to all of MemoryKeeper (including landing/login)')}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-archive-muted">
+                        {t(
+                          'Per ora la personalizzazione è attiva solo nell\'area app (Libreria, Diario, Esplora, Impostazioni).',
+                          'For now, personalization is active only in the app area (Library, Diary, Explore, Settings).'
+                        )}
+                      </span>
+                    </span>
+                  </label>
+                  <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-200">
+                    {t('Futuro sviluppo', 'Future update')}
+                  </span>
+                </div>
+              </div>
+
+              {customTheme.palette && (
+                <div className="flex items-center gap-3 border-t border-white/[0.07] pt-4">
+                  <span className="text-xs text-archive-muted">{t('Palette estratta:', 'Extracted palette:')}</span>
+                  <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: customTheme.palette.accentMemory }} />
+                  <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: customTheme.palette.accent }} />
+                  <span className="h-5 w-5 rounded-full border border-white/20" style={{ backgroundColor: customTheme.palette.border }} />
+                  <span className="text-[11px] text-archive-muted">{t('applicata automaticamente ai dettagli/accents', 'automatically applied to accents/details')}</span>
+                </div>
+              )}
             </div>
           </div>
         </section>

@@ -6,7 +6,7 @@ export const PublicFooter: React.FC = () => {
   const { navigate, loginDemo, t } = useMemoryKeeper();
 
   return (
-    <footer className="border-t border-white/[0.08] bg-[#07070a] py-14 text-sm text-archive-muted">
+    <footer className="border-t border-archive-border bg-archive-surface py-14 text-sm text-archive-muted">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-5">

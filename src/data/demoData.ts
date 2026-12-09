@@ -30,6 +30,14 @@ export const DEMO_PREFERENCES: AppPreferences = {
     hidePlaytimeOnSnapshots: false,
     localBackupReminder: true,
   },
+  customTheme: {
+    enabled: false,
+    imageDataUrl: undefined,
+    applyToWholeApp: false, // solo area app per ora; opzione globale in futuro
+    intensity: 35,
+    blurPx: 2,
+    palette: null,
+  },
 };
 
 export const DEMO_GAMES: Game[] = [
@@ -45,6 +53,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#c99b49',
     secondaryColor: '#3a5445',
     coverTheme: 'elden-ring',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg',
     synopsis:
       'Un vasto pellegrinaggio nell’Interregno tra semidei decaduti, segreti sotterranei e cronache frammentate da ricomporre passo dopo passo.',
     activePlaythroughId: 'pt-elden-1',
@@ -165,6 +174,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#d97742',
     secondaryColor: '#365863',
     coverTheme: 'disco-elysium',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/632470/library_600x900_2x.jpg',
     synopsis:
       'Un detective senza memoria nel quartiere costiero di Martinaise, guidato da ventiquattro voci interiori che discutono nella sua mente.',
     activePlaythroughId: 'pt-disco-1',
@@ -224,6 +234,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#5c7cfa',
     secondaryColor: '#1f2942',
     coverTheme: 'hollow-knight',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900_2x.jpg',
     synopsis:
       'Una discesa silenziosa e malinconica nelle profondità di Nidosacro, tra città sommerse dalla pioggia eterna e antichi sigilli.',
     activePlaythroughId: 'pt-hk-1',
@@ -283,6 +294,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#b5483a',
     secondaryColor: '#d4a359',
     coverTheme: 'baldurs-gate-3',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1086940/library_600x900_2x.jpg',
     synopsis:
       'Un viaggio epico attraverso i Reami Dimenticati dove ogni dado lanciato e ogni promessa ai compagni riscrive il destino di Baldur’s Gate.',
     activePlaythroughId: 'pt-bg3-1',
@@ -342,6 +354,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#e6c229',
     secondaryColor: '#00b4d8',
     coverTheme: 'cyberpunk-2077',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg',
     synopsis:
       'luci al neon bagnate dalla pioggia acida, spionaggio ad alto rischio a Dogtown e il confine sottile tra la propria memoria e un costrutto digitale.',
     activePlaythroughId: 'pt-cp-1',
@@ -390,6 +403,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#2ec4b6',
     secondaryColor: '#d4a359',
     coverTheme: 'zelda-totk',
+    customCoverUrl: 'https://upload.wikimedia.org/wikipedia/en/f/fb/The_Legend_of_Zelda_Tears_of_the_Kingdom_cover.jpg',
     synopsis:
       'Dalle isole celesti sospese tra le nuvole dorate fino agli abissi senza luce sotto Hyrule, un’avventura guidata dalla pura curiosità.',
     activePlaythroughId: 'pt-zelda-1',
@@ -449,6 +463,7 @@ export const DEMO_GAMES: Game[] = [
     dominantColor: '#e63946',
     secondaryColor: '#f4a261',
     coverTheme: 'hades',
+    customCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1145360/library_600x900_2x.jpg',
     synopsis:
       'Ogni tentativo di fuga dall’Oltretomba svela nuove conversazioni, legami familiari e segreti nella Dimora di Ade.',
     activePlaythroughId: 'pt-hades-1',
@@ -493,6 +508,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-elden-ring',
     gameTitle: 'Elden Ring',
     gameCoverTheme: 'elden-ring',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg',
     playthroughName: 'Run #1 — Confessore (Fede / Spadone)',
     type: 'manual_note',
     title: 'Aggiunto promemoria nel diario: "Equipaggiamento e Talismani per Elphael"',
@@ -505,6 +521,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-disco-elysium',
     gameTitle: 'Disco Elysium: The Final Cut',
     gameCoverTheme: 'disco-elysium',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/632470/library_600x900_2x.jpg',
     playthroughName: 'Archetipo Sensitivo — "Il Detective dell’Entropia"',
     type: 'session',
     title: 'Sessione serale registrata a Martinaise (Giorno 4)',
@@ -518,6 +535,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-cyberpunk-2077',
     gameTitle: 'Cyberpunk 2077: Phantom Liberty',
     gameCoverTheme: 'cyberpunk-2077',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1091500/library_600x900_2x.jpg',
     playthroughName: 'V Streetkid — Netrunner / Lame Mantide',
     type: 'external_sync',
     title: 'Traguardo rilevato: "Tutti gli uomini del Presidente" & Screenshot Dogtown',
@@ -530,6 +548,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-elden-ring',
     gameTitle: 'Elden Ring',
     gameCoverTheme: 'elden-ring',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg',
     playthroughName: 'Run #1 — Confessore (Fede / Spadone)',
     type: 'manual_note',
     title: 'Conservato uno screenshot: "I rami dorati di Elphael al crepuscolo"',
@@ -542,6 +561,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-elden-ring',
     gameTitle: 'Elden Ring',
     gameCoverTheme: 'elden-ring',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1245620/library_600x900_2x.jpg',
     playthroughName: 'Run #2 — NG+ Samurai Arcano / Sanguinamento',
     type: 'event',
     title: 'Evento chiave registrato: Sconfitto Mohg, Signore del Sangue',
@@ -554,6 +574,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-hollow-knight',
     gameTitle: 'Hollow Knight',
     gameCoverTheme: 'hollow-knight',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/367520/library_600x900_2x.jpg',
     playthroughName: 'Esplorazione 112% — Nidosacro',
     type: 'event',
     title: 'Partita messa in pausa con promemoria di ripresa salvato',
@@ -566,6 +587,7 @@ export const DEMO_ACTIVITIES: ActivityItem[] = [
     gameId: 'game-baldurs-gate-3',
     gameTitle: "Baldur's Gate 3",
     gameCoverTheme: 'baldurs-gate-3',
+    gameCustomCoverUrl: 'https://cdn.akamai.steamstatic.com/steam/apps/1086940/library_600x900_2x.jpg',
     playthroughName: 'Campagna Principale — Bardo del Collegio della Sapienza',
     type: 'external_sync',
     title: 'Campagna completata dopo 132 ore complessive',

@@ -36,13 +36,33 @@ interface GameDetailPageProps {
   gameId: string;
 }
 
-const DIARY_CATEGORY_STYLES: Record<DiaryCategory, string> = {
-  note: 'border-white/15 bg-white/[0.06] text-slate-200',
-  event: 'border-indigo-400/35 bg-indigo-500/15 text-indigo-200',
-  reminder: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
-  lore: 'border-emerald-400/35 bg-emerald-500/15 text-emerald-200',
-  screenshot: 'border-purple-400/35 bg-purple-500/15 text-purple-200',
-};
+function hexToRgba(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '').trim();
+  if (clean.length !== 6) return `rgba(212, 163, 89, ${alpha})`;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
+    return `rgba(212, 163, 89, ${alpha})`;
+  }
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function getReadableAccent(hex: string, isLight: boolean): string {
+  if (!isLight) return hex;
+  const clean = hex.replace('#', '').trim();
+  if (clean.length !== 6) return '#784b10';
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return '#784b10';
+  // Scurisce il colore dominante su sfondo pergamena mantenendone la tinta cromatica
+  const factor = 0.56;
+  const dr = Math.round(r * factor);
+  const dg = Math.round(g * factor);
+  const db = Math.round(b * factor);
+  return `rgb(${dr}, ${dg}, ${db})`;
+}
 
 export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
   const {
@@ -238,19 +258,35 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
     ? 'diary-prose'
     : 'diary-prose-sans';
 
+  const dominant = game.dominantColor || '#c99b49';
+  const secondary = game.secondaryColor || '#3a5445';
+  const isLight = preferences.theme === 'light';
+  const accentText = getReadableAccent(dominant, isLight);
+
   return (
-    <div className="relative min-h-screen pb-24">
+    <div
+      className="relative min-h-screen pb-24"
+      style={
+        {
+          '--accent-memory': accentText,
+          '--accent-memory-soft': hexToRgba(dominant, isLight ? 0.24 : 0.22),
+          '--border-memory': hexToRgba(dominant, isLight ? 0.55 : 0.45),
+        } as React.CSSProperties
+      }
+    >
       {/* HERO CINEMATOGRAFICO */}
-      <section className="relative overflow-hidden border-b border-white/[0.08] pt-6 pb-10 lg:pt-10 lg:pb-14">
+      <section className="force-dark-context relative overflow-hidden border-b border-archive-border pt-6 pb-10 lg:pt-10 lg:pb-14">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 opacity-30 blur-2xl scale-110"
+          className={`pointer-events-none absolute inset-0 z-0 blur-2xl scale-110 ${
+            isLight ? 'opacity-35' : 'opacity-30'
+          }`}
         >
           <GameCoverArt
             theme={game.coverTheme}
             title={game.title}
-            dominantColor={game.dominantColor}
-            secondaryColor={game.secondaryColor}
+            dominantColor={dominant}
+            secondaryColor={secondary}
             customCoverUrl={game.customCoverUrl}
             variant="hero"
             className="h-full w-full"
@@ -258,19 +294,40 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
         </div>
 
         {preferences.ambientGlow && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/4 z-0 h-[440px] w-[780px] rounded-full blur-[140px] transition-all duration-700"
-            style={{
-              backgroundColor: game.dominantColor,
-              opacity: 0.34,
-            }}
-          />
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/4 z-0 h-[440px] w-[780px] rounded-full blur-[140px] transition-all duration-700"
+              style={{
+                backgroundColor: dominant,
+                opacity: isLight ? 0.32 : 0.42,
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 right-1/4 z-0 h-[340px] w-[540px] rounded-full blur-[130px] transition-all duration-700"
+              style={{
+                backgroundColor: secondary,
+                opacity: isLight ? 0.22 : 0.28,
+              }}
+            />
+          </>
         )}
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-t from-[#09090c] via-[#09090c]/80 to-[#09090c]/40"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{
+            background: isLight
+              ? `linear-gradient(to top, #120f0b 0%, rgba(27, 22, 16, 0.72) 42%, rgba(36, 28, 18, 0.42) 72%, ${hexToRgba(
+                  dominant,
+                  0.2
+                )} 100%)`
+              : `linear-gradient(to top, #09090c 0%, rgba(9, 9, 12, 0.82) 55%, ${hexToRgba(
+                  dominant,
+                  0.22
+                )} 100%)`,
+          }}
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -297,7 +354,8 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 onChange={(e) =>
                   updateGameStatus(game.id, e.target.value as GameStatus)
                 }
-                className="rounded-xl border border-white/15 bg-[#12121a]/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md focus:border-amber-400/60 focus:outline-none"
+                style={{ borderColor: hexToRgba(dominant, 0.45) }}
+                className="rounded-xl border bg-[#12121a]/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md focus:outline-none"
               >
                 {statuses.map((st) => (
                   <option key={st} value={st} className="bg-[#12121a] text-white">
@@ -309,14 +367,20 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
           </div>
 
           <div className="mt-7 flex flex-col gap-7 md:flex-row md:items-end">
-            <div className="poster-sheen mx-auto aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-2xl border border-white/20 shadow-poster sm:w-52 md:mx-0">
+            <div
+              className="poster-sheen mx-auto aspect-[2/3] w-44 shrink-0 overflow-hidden rounded-2xl border sm:w-52 md:mx-0"
+              style={{
+                borderColor: hexToRgba(dominant, 0.5),
+                boxShadow: `0 22px 48px -12px ${hexToRgba(dominant, 0.55)}`,
+              }}
+            >
               <GameCoverArt
                 theme={game.coverTheme}
                 title={game.title}
                 developer={game.developer}
                 releaseYear={game.releaseYear}
-                dominantColor={game.dominantColor}
-                secondaryColor={game.secondaryColor}
+                dominantColor={dominant}
+                secondaryColor={secondary}
                 customCoverUrl={game.customCoverUrl}
                 variant="hero"
                 className="h-full w-full"
@@ -326,7 +390,13 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <StatusBadge status={game.status} />
-                <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs font-medium text-slate-200">
+                <span
+                  className="rounded-full border px-3 py-1 text-xs font-medium text-slate-100"
+                  style={{
+                    borderColor: hexToRgba(dominant, 0.4),
+                    backgroundColor: hexToRgba(dominant, 0.16),
+                  }}
+                >
                   {game.platform}
                 </span>
                 <span className="text-xs text-archive-muted">
@@ -346,7 +416,11 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 {game.genres.map((genre) => (
                   <span
                     key={genre}
-                    className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-xs text-archive-muted"
+                    className="rounded-lg border px-2.5 py-1 text-xs text-slate-200"
+                    style={{
+                      borderColor: hexToRgba(dominant, 0.28),
+                      backgroundColor: hexToRgba(dominant, 0.1),
+                    }}
                   >
                     {genre}
                   </span>
@@ -356,14 +430,27 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
           </div>
 
           {/* BARRA MULTI-PLAYTHROUGH */}
-          <div className="mt-9 rounded-2xl border border-white/10 bg-[#111118]/90 p-4 backdrop-blur-xl">
+          <div
+            className="mt-9 rounded-2xl border bg-[#111118]/90 p-4 backdrop-blur-xl"
+            style={{ borderColor: hexToRgba(dominant, 0.3) }}
+          >
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-400/30 bg-indigo-500/15 text-indigo-300">
+                <span
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border"
+                  style={{
+                    borderColor: hexToRgba(dominant, 0.4),
+                    backgroundColor: hexToRgba(dominant, 0.18),
+                    color: accentText,
+                  }}
+                >
                   <IconLayers className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+                  <p
+                    className="text-[11px] font-semibold uppercase tracking-wider"
+                    style={{ color: accentText }}
+                  >
                     {t('Archivio Multi-Playthrough', 'Multi-Playthrough Archive')} (
                     {game.playthroughs.length}{' '}
                     {game.playthroughs.length === 1
@@ -388,18 +475,33 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                       key={pt.id}
                       type="button"
                       onClick={() => selectPlaythrough(game.id, pt.id)}
+                      style={
+                        isSelected
+                          ? {
+                              borderColor: hexToRgba(dominant, 0.75),
+                              backgroundColor: hexToRgba(dominant, 0.22),
+                              boxShadow: `0 10px 28px -10px ${hexToRgba(dominant, 0.65)}`,
+                            }
+                          : undefined
+                      }
                       className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                         isSelected
-                          ? 'border-amber-400/60 bg-amber-500/20 text-white shadow-amber-glow'
+                          ? 'text-white'
                           : 'border-white/10 bg-white/[0.03] text-archive-muted hover:border-white/25 hover:text-white'
                       }`}
                     >
                       <span>{pt.name}</span>
                       <span
-                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                        style={
                           isSelected
-                            ? 'bg-amber-400/25 text-amber-200'
-                            : 'bg-white/5 text-archive-subtle'
+                            ? {
+                                backgroundColor: hexToRgba(dominant, 0.32),
+                                color: isLight ? '#1e160e' : '#ffffff',
+                              }
+                            : undefined
+                        }
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] ${
+                          isSelected ? '' : 'bg-white/5 text-archive-subtle'
                         }`}
                       >
                         {pt.hoursPlayed}h • {pt.entries.length}{' '}
@@ -412,7 +514,12 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 <button
                   type="button"
                   onClick={() => setIsNewPlaythroughOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-indigo-400/40 bg-indigo-500/10 px-3 py-2 text-xs font-medium text-indigo-200 transition hover:border-indigo-400 hover:bg-indigo-500/20"
+                  style={{
+                    borderColor: hexToRgba(dominant, 0.5),
+                    backgroundColor: hexToRgba(dominant, 0.14),
+                    color: accentText,
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-dashed px-3 py-2 text-xs font-medium transition hover:brightness-110"
                 >
                   <IconPlus className="h-3.5 w-3.5" />
                   <span>{t('Nuova Run', 'New Run')}</span>
@@ -449,15 +556,28 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
             <section
               aria-label={t('Promemoria Dove mi ero fermato', 'Where I left off reminder')}
               className="glass-panel-memory rounded-3xl p-6 sm:p-7 shadow-glass"
+              style={{
+                background: `linear-gradient(145deg, ${hexToRgba(dominant, 0.22)} 0%, var(--bg-card) 100%)`,
+                borderColor: hexToRgba(dominant, 0.45),
+              }}
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300">
+                  <span
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl"
+                    style={{
+                      backgroundColor: hexToRgba(dominant, 0.22),
+                      color: accentText,
+                    }}
+                  >
                     <IconCompass className="h-5 w-5" />
                   </span>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h2 className="text-sm font-bold uppercase tracking-wider text-amber-300">
+                      <h2
+                        className="text-sm font-bold uppercase tracking-wider"
+                        style={{ color: accentText }}
+                      >
                         {t('Dove mi ero fermato', 'Where I left off')}
                       </h2>
                       {whereSavedFeedback && (
@@ -467,7 +587,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-amber-100/70">
+                    <p className="text-xs text-archive-muted">
                       {activePlaythrough.name} • {activePlaythrough.hoursPlayed}{' '}
                       {t('ore registrate', 'hours logged')}
                     </p>
@@ -478,7 +598,12 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   <button
                     type="button"
                     onClick={() => setIsEditingWhere(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300/30 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-100 transition hover:bg-amber-500/25"
+                    style={{
+                      borderColor: hexToRgba(dominant, 0.45),
+                      backgroundColor: hexToRgba(dominant, 0.16),
+                      color: accentText,
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition hover:brightness-110"
                   >
                     <IconEdit className="h-3.5 w-3.5" />
                     <span>
@@ -491,7 +616,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
               {!isEditingWhere ? (
                 <div className="mt-4">
                   <p
-                    className={`text-base sm:text-lg text-amber-50/95 ${diaryFontClass} ${
+                    className={`text-base sm:text-lg text-archive-text ${diaryFontClass} ${
                       preferences.serifDiaryFont ? 'italic' : ''
                     }`}
                   >
@@ -499,8 +624,17 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   </p>
 
                   {activePlaythrough.nextGoal && (
-                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300/15 bg-black/30 px-4 py-2.5 text-xs text-amber-200/90">
-                      <span className="font-semibold uppercase tracking-wider text-amber-300 shrink-0">
+                    <div
+                      className="mt-4 flex items-start gap-2 rounded-xl border px-4 py-2.5 text-xs text-archive-text"
+                      style={{
+                        borderColor: hexToRgba(dominant, 0.35),
+                        backgroundColor: hexToRgba(dominant, 0.12),
+                      }}
+                    >
+                      <span
+                        className="shrink-0 font-semibold uppercase tracking-wider"
+                        style={{ color: accentText }}
+                      >
                         {t('Prossimo obiettivo:', 'Next objective:')}
                       </span>
                       <span>{activePlaythrough.nextGoal}</span>
@@ -510,7 +644,10 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
               ) : (
                 <form onSubmit={handleSaveWhereILeftOff} className="mt-4 space-y-4">
                   <div>
-                    <label className="block text-xs font-medium text-amber-200">
+                    <label
+                      className="block text-xs font-medium"
+                      style={{ color: accentText }}
+                    >
                       {t(
                         'Punto esatto, posizione o contesto narrativo per quando riprenderai la partita:',
                         'Exact spot, location, or narrative context for when you resume this playthrough:'
@@ -520,7 +657,8 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                       rows={3}
                       value={whereDraft}
                       onChange={(e) => setWhereDraft(e.target.value)}
-                      className={`mt-1.5 w-full rounded-xl border border-amber-400/40 bg-black/55 p-3.5 text-sm text-white focus:border-amber-300 focus:outline-none ${diaryFontClass}`}
+                      style={{ borderColor: hexToRgba(dominant, 0.5) }}
+                      className={`mt-1.5 w-full rounded-xl border bg-black/55 p-3.5 text-sm text-white focus:outline-none ${diaryFontClass}`}
                       placeholder={t(
                         'Scrivi dove ti trovi, chi devi incontrare o cosa stavi preparando...',
                         'Write where you are, who you need to meet, or what you were preparing...'
@@ -530,7 +668,10 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div className="sm:col-span-2">
-                      <label className="block text-xs font-medium text-amber-200/80">
+                      <label
+                        className="block text-xs font-medium"
+                        style={{ color: accentText }}
+                      >
                         {t(
                           'Prossimo passo immediato (opzionale)',
                           'Immediate next step (optional)'
@@ -544,11 +685,15 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                           'Es. Parlare con Millicent dopo il boss',
                           'e.g. Talk to Millicent after the boss'
                         )}
-                        className="mt-1 w-full rounded-xl border border-white/15 bg-black/45 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                        style={{ borderColor: hexToRgba(dominant, 0.35) }}
+                        className="mt-1 w-full rounded-xl border bg-black/45 px-3 py-2 text-xs text-white focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-amber-200/80">
+                      <label
+                        className="block text-xs font-medium"
+                        style={{ color: accentText }}
+                      >
                         {t('Ore giocate nella run', 'Hours played in run')}
                       </label>
                       <input
@@ -556,7 +701,8 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                         min={0}
                         value={hoursDraft}
                         onChange={(e) => setHoursDraft(Number(e.target.value))}
-                        className="mt-1 w-full rounded-xl border border-white/15 bg-black/45 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                        style={{ borderColor: hexToRgba(dominant, 0.35) }}
+                        className="mt-1 w-full rounded-xl border bg-black/45 px-3 py-2 text-xs text-white focus:outline-none"
                       />
                     </div>
                   </div>
@@ -570,13 +716,18 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                         setHoursDraft(activePlaythrough.hoursPlayed);
                         setIsEditingWhere(false);
                       }}
-                      className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs text-slate-300 hover:text-white"
+                      className="rounded-xl border border-archive-border bg-archive-elevated px-3.5 py-2 text-xs text-archive-muted hover:text-archive-text"
                     >
                       {t('Annulla', 'Cancel')}
                     </button>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-black shadow-amber-glow hover:bg-amber-400"
+                      style={{
+                        backgroundColor: dominant,
+                        color: '#09090c',
+                        boxShadow: `0 10px 28px -8px ${hexToRgba(dominant, 0.65)}`,
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition hover:brightness-110"
                     >
                       <IconCheck className="h-4 w-4" />
                       <span>{t('Salva promemoria', 'Save reminder')}</span>
@@ -593,14 +744,22 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 'Write a new memory in the diary'
               )}
               className="glass-panel rounded-3xl p-6 sm:p-7"
+              style={{ borderColor: hexToRgba(dominant, 0.28) }}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-amber-300">
+                  <span
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-xl border"
+                    style={{
+                      borderColor: hexToRgba(dominant, 0.35),
+                      backgroundColor: hexToRgba(dominant, 0.16),
+                      color: accentText,
+                    }}
+                  >
                     <IconFeather className="h-4 w-4" />
                   </span>
                   <div>
-                    <h2 className="text-base font-semibold text-white">
+                    <h2 className="text-base font-semibold text-archive-text">
                       {t(
                         'Annota un ricordo nel diario',
                         'Jot down a memory in your diary'
@@ -618,7 +777,11 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 <button
                   type="button"
                   onClick={() => setShowOptionalFields((prev) => !prev)}
-                  className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-archive-muted transition hover:border-white/25 hover:text-white"
+                  style={{
+                    borderColor: hexToRgba(dominant, 0.3),
+                    color: accentText,
+                  }}
+                  className="rounded-xl border bg-archive-elevated px-3 py-1.5 text-xs font-medium transition hover:brightness-110"
                 >
                   {showOptionalFields
                     ? t('Nascondi dettagli opzionali', 'Hide optional details')
@@ -638,12 +801,13 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                     `Scrivi un pensiero, un indizio, una citazione o cosa è appena successo in ${game.title}...`,
                     `Write a thought, a clue, a quote, or what just happened in ${game.title}...`
                   )}
-                  className={`w-full rounded-2xl border border-white/15 bg-black/45 p-4 text-sm sm:text-base text-white placeholder:font-sans placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none ${diaryFontClass}`}
+                  style={{ borderColor: hexToRgba(dominant, 0.35) }}
+                  className={`w-full rounded-2xl border bg-archive-elevated p-4 text-sm sm:text-base text-archive-text placeholder:font-sans placeholder:text-archive-muted focus:outline-none ${diaryFontClass}`}
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="mr-1 text-[11px] text-archive-subtle">
+                    <span className="mr-1 text-[11px] text-archive-muted">
                       {t('Tag opzionale:', 'Optional tag:')}
                     </span>
                     {(
@@ -671,10 +835,19 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                               setAttachScreenshot(false);
                             }
                           }}
+                          style={
+                            active
+                              ? {
+                                  borderColor: hexToRgba(dominant, 0.6),
+                                  backgroundColor: hexToRgba(dominant, 0.2),
+                                  color: accentText,
+                                }
+                              : undefined
+                          }
                           className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                             active
-                              ? DIARY_CATEGORY_STYLES[cat]
-                              : 'border-white/[0.07] bg-white/[0.02] text-archive-muted hover:text-white'
+                              ? ''
+                              : 'border-archive-border bg-archive-elevated text-archive-muted hover:text-archive-text'
                           }`}
                         >
                           {DIARY_CATEGORY_LABELS_I18N[cat][language]}
@@ -686,7 +859,12 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   <button
                     type="submit"
                     disabled={!noteContent.trim()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-black shadow-amber-glow transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                    style={{
+                      backgroundColor: dominant,
+                      color: '#09090c',
+                      boxShadow: `0 10px 28px -8px ${hexToRgba(dominant, 0.6)}`,
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-semibold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <IconBookmark className="h-4 w-4" />
                     <span>
@@ -828,13 +1006,16 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
             >
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                  <h2 className="text-xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-archive-text">
                     {t('Diario della Partita', 'Playthrough Diary')} (
                     {activePlaythrough.entries.length})
                   </h2>
                   <p className="text-xs text-archive-muted">
                     {t('Ricordi custoditi in', 'Memories archived in')}{' '}
-                    <span className="text-slate-300 font-medium">
+                    <span
+                      className="font-medium"
+                      style={{ color: accentText }}
+                    >
                       {activePlaythrough.name}
                     </span>
                   </p>
@@ -844,10 +1025,19 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   <button
                     type="button"
                     onClick={() => setCategoryFilter('all')}
+                    style={
+                      categoryFilter === 'all'
+                        ? {
+                            borderColor: hexToRgba(dominant, 0.55),
+                            backgroundColor: hexToRgba(dominant, 0.18),
+                            color: accentText,
+                          }
+                        : undefined
+                    }
                     className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                       categoryFilter === 'all'
-                        ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
-                        : 'border-white/10 bg-white/[0.02] text-archive-muted hover:text-white'
+                        ? ''
+                        : 'border-archive-border bg-archive-elevated text-archive-muted hover:text-archive-text'
                     }`}
                   >
                     {t('Tutti', 'All')}
@@ -860,26 +1050,38 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                       'lore',
                       'screenshot',
                     ] as DiaryCategory[]
-                  ).map((cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setCategoryFilter(cat)}
-                      className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                        categoryFilter === cat
-                          ? DIARY_CATEGORY_STYLES[cat]
-                          : 'border-white/10 bg-white/[0.02] text-archive-muted hover:text-white'
-                      }`}
-                    >
-                      {DIARY_CATEGORY_LABELS_I18N[cat][language]}
-                    </button>
-                  ))}
+                  ).map((cat) => {
+                    const isCatActive = categoryFilter === cat;
+                    return (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategoryFilter(cat)}
+                        style={
+                          isCatActive
+                            ? {
+                                borderColor: hexToRgba(dominant, 0.55),
+                                backgroundColor: hexToRgba(dominant, 0.18),
+                                color: accentText,
+                              }
+                            : undefined
+                        }
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
+                          isCatActive
+                            ? ''
+                            : 'border-archive-border bg-archive-elevated text-archive-muted hover:text-archive-text'
+                        }`}
+                      >
+                        {DIARY_CATEGORY_LABELS_I18N[cat][language]}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {filteredEntries.length === 0 ? (
                 <div className="glass-panel mt-6 rounded-2xl p-10 text-center">
-                  <p className="font-serif text-lg italic text-slate-300">
+                  <p className="font-serif text-lg italic text-archive-text">
                     {t(
                       'Questa pagina del diario è ancora bianca.',
                       'This diary page is still blank.'
@@ -893,9 +1095,18 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   </p>
                 </div>
               ) : (
-                <div className="relative mt-6 space-y-6 before:absolute before:bottom-4 before:left-4 before:top-4 before:w-px before:bg-gradient-to-b before:from-amber-400/50 before:via-white/15 before:to-transparent sm:before:left-6">
+                <div className="relative mt-6 space-y-6">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-4 left-4 top-4 w-px sm:left-6"
+                    style={{
+                      background: `linear-gradient(to bottom, ${hexToRgba(
+                        dominant,
+                        0.7
+                      )}, var(--border-glass), transparent)`,
+                    }}
+                  />
                   {filteredEntries.map((entry) => {
-                    const catBadge = DIARY_CATEGORY_STYLES[entry.category];
                     const catLabel =
                       DIARY_CATEGORY_LABELS_I18N[entry.category][language];
                     const hasVisual =
@@ -909,36 +1120,60 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                       >
                         <span
                           aria-hidden="true"
+                          style={
+                            entry.isPinned
+                              ? {
+                                  borderColor: dominant,
+                                  backgroundColor: dominant,
+                                  boxShadow: `0 0 10px ${hexToRgba(dominant, 0.85)}`,
+                                }
+                              : undefined
+                          }
                           className={`absolute left-2.5 top-5 flex h-3.5 w-3.5 items-center justify-center rounded-full border sm:left-4 ${
                             entry.isPinned
-                              ? 'border-amber-300 bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]'
-                              : 'border-white/30 bg-[#14141d]'
+                              ? ''
+                              : 'border-archive-border bg-archive-surface'
                           }`}
                         />
 
                         <div
-                          className={`glass-panel rounded-2xl p-5 sm:p-6 transition ${
+                          style={
                             entry.isPinned
-                              ? 'border-amber-400/35 bg-gradient-to-br from-amber-500/[0.06] to-[#14141d]/90'
-                              : 'hover:border-white/20'
-                          }`}
+                              ? {
+                                  borderColor: hexToRgba(dominant, 0.45),
+                                  background: `linear-gradient(135deg, ${hexToRgba(
+                                    dominant,
+                                    0.12
+                                  )} 0%, var(--bg-card) 100%)`,
+                                }
+                              : undefined
+                          }
+                          className="glass-panel rounded-2xl p-5 sm:p-6 transition"
                         >
                           <header className="flex flex-wrap items-center justify-between gap-2">
                             <div className="flex flex-wrap items-center gap-2">
                               <span
-                                className={`rounded-md border px-2.5 py-0.5 text-[11px] font-medium ${catBadge}`}
+                                className="rounded-md border px-2.5 py-0.5 text-[11px] font-medium"
+                                style={{
+                                  borderColor: hexToRgba(dominant, 0.4),
+                                  backgroundColor: hexToRgba(dominant, 0.14),
+                                  color: accentText,
+                                }}
                               >
                                 {catLabel}
                               </span>
 
                               {entry.locationOrCharacter && (
-                                <span className="rounded-md bg-white/[0.04] px-2.5 py-0.5 text-xs text-slate-300">
+                                <span className="rounded-md border border-archive-border bg-archive-elevated px-2.5 py-0.5 text-xs text-archive-muted">
                                   {entry.locationOrCharacter}
                                 </span>
                               )}
 
                               {entry.isPinned && (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-300">
+                                <span
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium"
+                                  style={{ color: accentText }}
+                                >
                                   <IconPin className="h-3 w-3" />
                                   {t('In evidenza', 'Pinned')}
                                 </span>
@@ -948,7 +1183,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                             <div className="flex items-center gap-2">
                               <time
                                 dateTime={entry.createdAt}
-                                className="text-xs text-archive-subtle"
+                                className="text-xs text-archive-muted"
                               >
                                 {formatLocalizedDate(entry.createdAt, language)}
                               </time>
@@ -970,10 +1205,15 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                         'Pin to top of diary'
                                       )
                                 }
+                                style={
+                                  entry.isPinned
+                                    ? { color: dominant }
+                                    : undefined
+                                }
                                 className={`rounded-lg p-1.5 transition ${
                                   entry.isPinned
-                                    ? 'text-amber-300 hover:bg-amber-500/15'
-                                    : 'text-archive-subtle hover:bg-white/5 hover:text-white'
+                                    ? 'hover:bg-archive-elevated'
+                                    : 'text-archive-muted hover:bg-archive-elevated hover:text-archive-text'
                                 }`}
                               >
                                 <IconPin className="h-3.5 w-3.5" />
@@ -992,7 +1232,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                   'Elimina nota dal diario',
                                   'Delete diary note'
                                 )}
-                                className="rounded-lg p-1.5 text-archive-subtle transition hover:bg-rose-500/15 hover:text-rose-300"
+                                className="rounded-lg p-1.5 text-archive-muted transition hover:bg-rose-500/15 hover:text-rose-400"
                               >
                                 <IconTrash className="h-3.5 w-3.5" />
                               </button>
@@ -1000,19 +1240,22 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                           </header>
 
                           {entry.title && (
-                            <h3 className="mt-3 text-lg font-semibold text-white">
+                            <h3 className="mt-3 text-lg font-semibold text-archive-text">
                               {entry.title}
                             </h3>
                           )}
 
                           <p
-                            className={`mt-2.5 whitespace-pre-line text-base text-slate-200 ${diaryFontClass}`}
+                            className={`mt-2.5 whitespace-pre-line text-base text-archive-text ${diaryFontClass}`}
                           >
                             {entry.content}
                           </p>
 
                           {hasVisual && (
-                            <figure className="mt-4 overflow-hidden rounded-xl border border-white/15 bg-black/50">
+                            <figure
+                              className="mt-4 overflow-hidden rounded-xl border bg-black/50"
+                              style={{ borderColor: hexToRgba(dominant, 0.3) }}
+                            >
                               <div
                                 role="button"
                                 tabIndex={0}
@@ -1058,9 +1301,11 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                   title={entry.title || game.title}
                                   className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]"
                                 />
-                                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                                <div className="force-dark-context absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
                                   <span className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/75 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md">
-                                    <IconExpand className="h-4 w-4 text-amber-300" />
+                                    <span style={{ color: dominant }}>
+                                      <IconExpand className="h-4 w-4" />
+                                    </span>
                                     <span>
                                       {t(
                                         'Apri Lightbox a schermo intero',
@@ -1089,38 +1334,47 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
 
           {/* COLONNA LATERALE (4 col) */}
           <aside className="space-y-6 lg:col-span-4">
-            <div className="glass-panel rounded-2xl p-5">
+            <div
+              className="glass-panel rounded-2xl p-5"
+              style={{ borderColor: hexToRgba(dominant, 0.28) }}
+            >
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-amber-300">
+                <h3
+                  className="text-xs font-semibold uppercase tracking-widest"
+                  style={{ color: accentText }}
+                >
                   {t('Dettagli Partita Attiva', 'Active Playthrough Details')}
                 </h3>
-                <span className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] text-archive-muted">
+                <span className="rounded-md bg-archive-elevated px-2 py-0.5 text-[11px] text-archive-muted">
                   ID: {activePlaythrough.id}
                 </span>
               </div>
 
               <dl className="mt-4 space-y-3 text-xs">
-                <div className="flex justify-between border-b border-white/[0.06] pb-2">
+                <div className="flex justify-between border-b border-archive-border pb-2">
                   <dt className="text-archive-muted">
                     {t('Nome Run', 'Run Name')}
                   </dt>
-                  <dd className="font-medium text-white text-right">
+                  <dd className="text-right font-medium text-archive-text">
                     {activePlaythrough.name}
                   </dd>
                 </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-2">
+                <div className="flex justify-between border-b border-archive-border pb-2">
                   <dt className="text-archive-muted">
                     {t('Tempo investito', 'Time Invested')}
                   </dt>
-                  <dd className="font-medium text-amber-200">
+                  <dd
+                    className="font-semibold"
+                    style={{ color: accentText }}
+                  >
                     {activePlaythrough.hoursPlayed} {t('ore', 'hours')}
                   </dd>
                 </div>
-                <div className="flex justify-between border-b border-white/[0.06] pb-2">
+                <div className="flex justify-between border-b border-archive-border pb-2">
                   <dt className="text-archive-muted">
                     {t('Ricordi salvati', 'Saved Memories')}
                   </dt>
-                  <dd className="font-medium text-white">
+                  <dd className="font-medium text-archive-text">
                     {activePlaythrough.entries.length}{' '}
                     {t('annotazioni', 'entries')}
                   </dd>
@@ -1129,7 +1383,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   <dt className="text-archive-muted">
                     {t('Iniziata il', 'Started on')}
                   </dt>
-                  <dd className="text-slate-300">
+                  <dd className="text-archive-muted">
                     {formatLocalizedDate(activePlaythrough.startedAt, language)}
                   </dd>
                 </div>
@@ -1139,8 +1393,10 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
             <div className="glass-panel rounded-2xl p-5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <IconActivity className="h-4 w-4 text-indigo-300" />
-                  <h3 className="text-xs font-semibold uppercase tracking-widest text-white">
+                  <span style={{ color: dominant }}>
+                    <IconActivity className="h-4 w-4" />
+                  </span>
+                  <h3 className="text-xs font-semibold uppercase tracking-widest text-archive-text">
                     {t(
                       'Cronologia Attività del Titolo',
                       'Title Activity History'
@@ -1150,7 +1406,8 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'activity' })}
-                  className="text-[11px] text-indigo-300 hover:underline"
+                  style={{ color: accentText }}
+                  className="text-[11px] font-medium hover:underline"
                 >
                   {t('Vedi tutte →', 'View all →')}
                 </button>
@@ -1168,17 +1425,20 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   {gameActivities.map((act) => (
                     <li
                       key={act.id}
-                      className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-3 text-xs"
+                      className="rounded-xl border border-archive-border bg-archive-elevated p-3 text-xs"
                     >
-                      <div className="flex items-center justify-between text-[10px] text-archive-subtle">
-                        <span className="font-medium text-amber-300/90">
+                      <div className="flex items-center justify-between text-[10px] text-archive-muted">
+                        <span
+                          className="font-semibold"
+                          style={{ color: accentText }}
+                        >
                           {act.sourceLabel || t('Archivio', 'Archive')}
                         </span>
                         <time dateTime={act.timestamp}>
                           {formatLocalizedDate(act.timestamp, language)}
                         </time>
                       </div>
-                      <p className="mt-1 font-medium text-slate-200">
+                      <p className="mt-1 font-medium text-archive-text">
                         {act.title}
                       </p>
                       <p className="mt-0.5 line-clamp-2 text-[11px] text-archive-muted">
@@ -1190,8 +1450,17 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
               )}
             </div>
 
-            <div className="rounded-2xl border border-amber-400/20 bg-amber-500/[0.04] p-4 text-xs text-archive-muted">
-              <div className="flex items-center gap-1.5 font-medium text-amber-200">
+            <div
+              className="rounded-2xl border p-4 text-xs text-archive-muted"
+              style={{
+                borderColor: hexToRgba(dominant, 0.35),
+                backgroundColor: hexToRgba(dominant, 0.09),
+              }}
+            >
+              <div
+                className="flex items-center gap-1.5 font-semibold"
+                style={{ color: dominant }}
+              >
                 <IconSparkle className="h-3.5 w-3.5" />
                 <span>{t('Consiglio d’archivio', 'Archive Tip')}</span>
               </div>

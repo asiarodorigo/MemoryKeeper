@@ -9,29 +9,29 @@
 
 :root,
 :root[data-theme='light'] {
-  /* Palette pergamena (light) */
-  --bg-primary: #f9f7f1;      /* sfondo principale */
-  --bg-surface: #efece3;      /* sidebar / footer */
-  --bg-elevated: #f4f2ec;     /* pillola attiva / search bar */
-  --bg-card: #f9f7f1;
+  /* Palette pergamena antica calda (light) — non bianca, alto contrasto inchiostro */
+  --bg-primary: #e3d3b3;      /* sfondo principale pergamena */
+  --bg-surface: #d6c39e;      /* sidebar / header / footer pergamena più intensa */
+  --bg-elevated: #efe3ca;     /* pillola attiva / search bar / input */
+  --bg-card: #eadbc0;         /* card e pannelli su pergamena */
 
-  --bg-diary-a: #ece5d5;      /* card diario 1 */
-  --bg-diary-b: #e5dec9;      /* card diario 2 */
+  --bg-diary-a: #dcc8a2;      /* card diario 1 */
+  --bg-diary-b: #d3bc93;      /* card diario 2 */
 
-  --border-glass: #dfd9ca;    /* bordo 1px */
-  --border-glass-strong: #d2cbb8;
-  --border-memory: #d8d0bd;
+  --border-glass: #bba37a;    /* bordo caldo 1px */
+  --border-glass-strong: #a3895e;
+  --border-memory: #b09260;
 
-  /* Accenti caldi desaturati */
-  --accent-ui: #7a6f5d;
-  --accent-ui-soft: rgba(122, 111, 93, 0.14);
-  --accent-memory: #b08d4f;
-  --accent-memory-soft: rgba(176, 141, 79, 0.16);
+  /* Accenti caldi inchiostro/bronzo */
+  --accent-ui: #5c4933;
+  --accent-ui-soft: rgba(92, 73, 51, 0.16);
+  --accent-memory: #8c5f20;
+  --accent-memory-soft: rgba(140, 95, 32, 0.18);
 
-  /* Testo */
-  --text-primary: #2c2825;    /* titoli */
-  --text-secondary: #7a746b;  /* sottotitoli / grigio pietra */
-  --text-muted: #948c80;
+  /* Testo inchiostro seppia scuro ad alto contrasto */
+  --text-primary: #1e160e;    /* titoli e testo principale */
+  --text-secondary: #463727;  /* sottotitoli ben leggibili */
+  --text-muted: #5e4c37;      /* etichette secondarie mai sbiadite */
 
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -72,6 +72,105 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   scroll-behavior: smooth;
+}
+
+/* Effetto carta pergamena in modalità Light */
+:root[data-theme='light'] body {
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 247, 228, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 88%, rgba(173, 139, 89, 0.28) 0%, transparent 60%),
+    linear-gradient(180deg, #e9dab9 0%, #e3d3b3 52%, #dac6a0 100%);
+  background-attachment: fixed;
+}
+
+/* Contesto scuro (hero/immagini): mantiene testi chiari anche in modalità Light */
+:root[data-theme='light'] .force-dark-context {
+  --text-primary: #f5f1e8;
+  --text-secondary: #ddd5c7;
+  --text-muted: #c6bcaa;
+  --bg-card: #1b1917;
+  --bg-elevated: #252220;
+  --bg-surface: #1a1816;
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --border-glass-strong: rgba(255, 255, 255, 0.24);
+  color: #f5f1e8;
+}
+
+/* Adattamento automatico ad alto contrasto per scritte e superfici in modalità Light (Pergamena) */
+:root[data-theme='light'] .text-white:not(.force-dark-context *):not(.force-dark-context):not(.bg-rose-500):not(.bg-archive-indigo),
+:root[data-theme='light'] .text-slate-100:not(.force-dark-context *):not(.force-dark-context),
+:root[data-theme='light'] .text-slate-200:not(.force-dark-context *):not(.force-dark-context) {
+  color: var(--text-primary) !important;
+}
+
+:root[data-theme='light'] .text-slate-300:not(.force-dark-context *):not(.force-dark-context) {
+  color: var(--text-secondary) !important;
+}
+
+:root[data-theme='light'] .text-amber-50\/95:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-100:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-100\/70:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-200:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-200\/80:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-200\/90:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-300:not(.force-dark-context *),
+:root[data-theme='light'] .text-amber-300\/90:not(.force-dark-context *) {
+  color: #784b10 !important;
+}
+
+:root[data-theme='light'] .text-indigo-200:not(.force-dark-context *),
+:root[data-theme='light'] .text-indigo-300:not(.force-dark-context *) {
+  color: #3730a3 !important;
+}
+
+:root[data-theme='light'] .text-emerald-200:not(.force-dark-context *),
+:root[data-theme='light'] .text-emerald-300:not(.force-dark-context *) {
+  color: #065f46 !important;
+}
+
+:root[data-theme='light'] .text-purple-200:not(.force-dark-context *),
+:root[data-theme='light'] .text-purple-300:not(.force-dark-context *) {
+  color: #5b21b6 !important;
+}
+
+:root[data-theme='light'] .text-rose-200:not(.force-dark-context *),
+:root[data-theme='light'] .text-rose-300:not(.force-dark-context *) {
+  color: #9f1239 !important;
+}
+
+:root[data-theme='light'] .text-sky-200:not(.force-dark-context *) {
+  color: #075985 !important;
+}
+
+:root[data-theme='light'] .bg-\[\#0b0b10\]\/85:not(.force-dark-context *),
+:root[data-theme='light'] .bg-\[\#0c0c12\]:not(.force-dark-context *),
+:root[data-theme='light'] .bg-\[\#111118\]\/90:not(.force-dark-context *) {
+  background-color: var(--bg-surface) !important;
+}
+
+:root[data-theme='light'] .bg-\[\#12121a\]:not(.force-dark-context):not(.force-dark-context *),
+:root[data-theme='light'] .bg-\[\#12121a\]\/90:not(.force-dark-context *),
+:root[data-theme='light'] .bg-black\/30:not(.force-dark-context *),
+:root[data-theme='light'] .bg-black\/40:not(.force-dark-context *),
+:root[data-theme='light'] .bg-black\/45:not(.force-dark-context *),
+:root[data-theme='light'] .bg-black\/50:not(.force-dark-context *),
+:root[data-theme='light'] .bg-black\/55:not(.force-dark-context *),
+:root[data-theme='light'] .bg-white\/\[0\.02\]:not(.force-dark-context *),
+:root[data-theme='light'] .bg-white\/\[0\.03\]:not(.force-dark-context *),
+:root[data-theme='light'] .bg-white\/\[0\.04\]:not(.force-dark-context *),
+:root[data-theme='light'] .bg-white\/5:not(.force-dark-context *),
+:root[data-theme='light'] .bg-white\/10:not(.force-dark-context *) {
+  background-color: var(--bg-elevated) !important;
+}
+
+:root[data-theme='light'] .border-white\/10:not(.force-dark-context *),
+:root[data-theme='light'] .border-white\/15:not(.force-dark-context *),
+:root[data-theme='light'] .border-white\/20:not(.force-dark-context *),
+:root[data-theme='light'] .border-white\/\[0\.08\]:not(.force-dark-context *),
+:root[data-theme='light'] .border-white\/\[0\.07\]:not(.force-dark-context *),
+:root[data-theme='light'] .border-white\/\[0\.06\]:not(.force-dark-context *) {
+  border-color: var(--border-glass) !important;
 }
 
 /* Noise quasi impercettibile */
