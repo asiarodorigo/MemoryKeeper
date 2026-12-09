@@ -3,6 +3,7 @@ import { DEMO_GAMES, DEMO_USER_PROFILE } from '../data/demoData';
 import {
   DEMO_ACTIVITIES_EN_TRANSLATIONS,
   DEMO_GAME_EN_TRANSLATIONS,
+  STATUS_LABELS_I18N,
   pickLang,
 } from '../i18n/translations';
 import { authService } from '../services/authService';
@@ -105,15 +106,51 @@ function routeToHash(route: AppRoute): string {
   }
 }
 
+function localizeGeneratedGameText(game: Game, lang: AppLanguage): Game {
+  if (lang === 'it') return game;
+
+  const defaultSynopsisIt =
+    'Archivio di memoria personale dedicato a questo titolo. Ogni partita mantiene i propri ricordi e punti di ripresa.';
+  const defaultSynopsisEn =
+    'A personal memory archive dedicated to this title. Each playthrough keeps its own memories and resume points.';
+
+  return {
+    ...game,
+    developer:
+      game.developer === 'Studio Indipendente' ? 'Independent Studio' : game.developer,
+    synopsis: game.synopsis === defaultSynopsisIt ? defaultSynopsisEn : game.synopsis,
+    playthroughs: game.playthroughs.map((pt) => ({
+      ...pt,
+      name: pt.name === 'Prima Partita' ? 'First Playthrough' : pt.name,
+      whereILeftOff:
+        pt.whereILeftOff ===
+        'Appena aggiunto all’archivio personale. Annota qui il tuo primo punto di ripresa quando inizi la sessione.'
+          ? 'Just added to your personal archive. Write your first resume point here when you start playing.'
+          : pt.whereILeftOff ===
+              'Nuova partita avviata. Scrivi qui dove ti sei fermato al termine della sessione.'
+            ? 'New playthrough started. Write where you left off at the end of the session here.'
+            : pt.whereILeftOff,
+      nextGoal:
+        pt.nextGoal === 'Iniziare l’esplorazione e registrare le prime impressioni.'
+          ? 'Start exploring and record your first impressions.'
+          : pt.nextGoal === 'Definire la direzione iniziale di questa partita.'
+            ? 'Define the initial direction for this playthrough.'
+            : pt.nextGoal,
+    })),
+  };
+}
+
 function localizeGamesForDisplay(games: Game[], lang: AppLanguage): Game[] {
   if (lang === 'it') return games;
 
   return games.map((game) => {
     const gameEn = DEMO_GAME_EN_TRANSLATIONS[game.id];
     const demoOriginalGame = DEMO_GAMES.find((dg) => dg.id === game.id);
-    if (!gameEn || !demoOriginalGame) return game;
+    if (!gameEn || !demoOriginalGame) {
+      return localizeGeneratedGameText(game, lang);
+    }
 
-    return {
+    const localizedDemo: Game = {
       ...game,
       synopsis:
         game.synopsis === demoOriginalGame.synopsis
@@ -124,7 +161,7 @@ function localizeGamesForDisplay(games: Game[], lang: AppLanguage): Game[] {
         const demoOriginalPt = demoOriginalGame.playthroughs.find(
           (dpt) => dpt.id === pt.id
         );
-        if (!ptEn || !demoOriginalPt) return pt;
+        if (!ptEn || !demoOriginalPt) return localizeGeneratedGameText({ ...game, playthroughs: [pt] }, lang).playthroughs[0];
 
         return {
           ...pt,
@@ -175,7 +212,70 @@ function localizeGamesForDisplay(games: Game[], lang: AppLanguage): Game[] {
         };
       }),
     };
+    return localizeGeneratedGameText(localizedDemo, lang);
   });
+}
+
+function localizeGeneratedActivityText(act: ActivityItem, lang: AppLanguage): ActivityItem {
+  if (lang === 'it') return act;
+
+  const sourceMap: Record<string, string> = {
+    'Libreria personale': 'Personal library',
+    'Stato libreria': 'Library status',
+    'Gestione partite': 'Playthrough management',
+    'Ripresa rapida': 'Quick resume',
+    'Diario personale': 'Personal diary',
+  };
+
+  let title = act.title;
+  let detail = act.detail;
+
+  const added = title.match(/^Aggiunto "(.+)" alla libreria \((.+)\)$/);
+  if (added) {
+    const statusIt = added[2];
+    const statusEntry = Object.values(STATUS_LABELS_I18N).find((s) => s.it === statusIt);
+    title = `Added "${added[1]}" to library (${statusEntry ? statusEntry.en : statusIt})`;
+  }
+
+  const statusUpdated = title.match(/^Stato aggiornato in "(.+)"$/);
+  if (statusUpdated) {
+    const statusIt = statusUpdated[1];
+    const statusEntry = Object.values(STATUS_LABELS_I18N).find((s) => s.it === statusIt);
+    title = `Status updated to "${statusEntry ? statusEntry.en : statusIt}"`;
+  }
+
+  const newPt = title.match(/^Iniziata nuova partita: "(.+)"$/);
+  if (newPt) title = `Started new playthrough: "${newPt[1]}"`;
+
+  if (title === 'Aggiornato promemoria "Dove mi ero fermato"') {
+    title = 'Updated "Where I left off" reminder';
+  }
+
+  const newMemory = title.match(/^Nuovo ricordo nel diario: "(.+)"$/);
+  if (newMemory) title = `New diary memory: "${newMemory[1]}"`;
+  if (title === 'Annotato un nuovo ricordo nel diario personale') {
+    title = 'Added a new personal diary memory';
+  }
+
+  const initDetail = detail.match(/^Inizializzata la scheda di memoria con la run "(.+)".$/);
+  if (initDetail) detail = `Memory card initialized with run "${initDetail[1]}".`;
+
+  const statusDetail = detail.match(/^Lo stato in libreria di (.+) è stato modificato dal giocatore\.$/);
+  if (statusDetail) detail = `Library status for ${statusDetail[1]} was updated by the player.`;
+
+  const setupDetail = detail.match(/^Configurazione \/ Stile: (.+)$/);
+  if (setupDetail) detail = `Setup / Style: ${setupDetail[1]}`;
+  if (detail === 'Nuovo diario multi-playthrough separato.') {
+    detail = 'New separate multi-playthrough diary.';
+  }
+
+  return {
+    ...act,
+    playthroughName: act.playthroughName === 'Prima Partita' ? 'First Playthrough' : act.playthroughName,
+    title,
+    detail,
+    sourceLabel: act.sourceLabel ? (sourceMap[act.sourceLabel] ?? act.sourceLabel) : act.sourceLabel,
+  };
 }
 
 function localizeActivitiesForDisplay(
@@ -186,14 +286,16 @@ function localizeActivitiesForDisplay(
 
   return activities.map((act) => {
     const actEn = DEMO_ACTIVITIES_EN_TRANSLATIONS[act.id];
-    if (!actEn) return act;
-    return {
-      ...act,
-      playthroughName: actEn.playthroughName ?? act.playthroughName,
-      title: actEn.title,
-      detail: actEn.detail,
-      sourceLabel: actEn.sourceLabel ?? act.sourceLabel,
-    };
+    if (actEn) {
+      return {
+        ...act,
+        playthroughName: actEn.playthroughName ?? act.playthroughName,
+        title: actEn.title,
+        detail: actEn.detail,
+        sourceLabel: actEn.sourceLabel ?? act.sourceLabel,
+      };
+    }
+    return localizeGeneratedActivityText(act, lang);
   });
 }
 
