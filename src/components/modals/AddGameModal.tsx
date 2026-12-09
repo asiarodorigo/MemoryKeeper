@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SUGGESTED_GAME_TEMPLATES } from '../../data/demoData';
 import { useMemoryKeeper } from '../../hooks/useMemoryKeeper';
 import { STATUS_LABELS_I18N } from '../../i18n/translations';
@@ -27,10 +27,14 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   const [status, setStatus] = useState<GameStatus>('in_progress');
   const [dominantColor, setDominantColor] = useState('#c99b49');
   const [customCoverUrl, setCustomCoverUrl] = useState('');
-  const [initialPlaythroughName, setInitialPlaythroughName] = useState(
-    t('Prima Partita', 'First Playthrough')
-  );
+  const [initialPlaythroughName, setInitialPlaythroughName] = useState('Prima Partita');
   const [whereILeftOff, setWhereILeftOff] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setInitialPlaythroughName(t('Prima Partita', 'First Playthrough'));
+    }
+  }, [isOpen, language]);
 
   if (!isOpen) return null;
 

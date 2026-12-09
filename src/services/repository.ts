@@ -72,12 +72,12 @@ export interface MemoryKeeperRepository {
   updatePreferences(preferences: Partial<AppPreferences>): MemoryKeeperDatabase;
 }
 
-const STATUS_LABELS: Record<GameStatus, string> = {
-  not_started: 'Da iniziare',
-  in_progress: 'In corso',
-  completed: 'Completato',
-  on_hold: 'In pausa',
-  dropped: 'Abbandonato',
+const STATUS_LABELS: Record<GameStatus, { it: string; en: string }> = {
+  not_started: { it: 'Da iniziare', en: 'Not Started' },
+  in_progress: { it: 'In corso', en: 'In Progress' },
+  completed: { it: 'Completato', en: 'Completed' },
+  on_hold: { it: 'In pausa', en: 'On Hold' },
+  dropped: { it: 'Abbandonato', en: 'Dropped' },
 };
 
 export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepository {
@@ -188,6 +188,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
 
   addGame(input: AddGameInput): MemoryKeeperDatabase {
     const db = this.loadDatabase();
+    const lang = db.preferences.language || 'it';
     const now = new Date().toISOString();
     const gameId = `game-${Date.now()}`;
     const playthroughId = `pt-${Date.now()}`;
@@ -199,15 +200,22 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
     const initialPlaythrough: Playthrough = {
       id: playthroughId,
       gameId,
-      name: input.initialPlaythroughName?.trim() || 'Prima Partita',
+      name:
+        input.initialPlaythroughName?.trim() ||
+        (lang === 'en' ? 'First Playthrough' : 'Prima Partita'),
       buildOrStyle: input.platform,
       startedAt: now,
       updatedAt: now,
       hoursPlayed: 0,
       whereILeftOff:
         input.whereILeftOff?.trim() ||
-        'Appena aggiunto all’archivio personale. Annota qui il tuo primo punto di ripresa quando inizi la sessione.',
-      nextGoal: 'Iniziare l’esplorazione e registrare le prime impressioni.',
+        (lang === 'en'
+          ? 'Just added to your personal archive. Write your first resume point here when you start playing.'
+          : 'Appena aggiunto all’archivio personale. Annota qui il tuo primo punto di ripresa quando inizi la sessione.'),
+      nextGoal:
+        lang === 'en'
+          ? 'Start exploring and record your first impressions.'
+          : 'Iniziare l’esplorazione e registrare le prime impressioni.',
       isCompleted: input.status === 'completed',
       entries: [],
     };
@@ -233,6 +241,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
       lastUpdatedAt: now,
     };
 
+    const statusLabel = STATUS_LABELS[input.status][lang];
     const newActivity: ActivityItem = {
       id: `act-${Date.now()}`,
       gameId,
@@ -241,9 +250,15 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
       gameCustomCoverUrl: newGame.customCoverUrl,
       playthroughName: initialPlaythrough.name,
       type: 'event',
-      title: `Aggiunto "${newGame.title}" alla libreria (${STATUS_LABELS[input.status]})`,
-      detail: `Inizializzata la scheda di memoria con la run "${initialPlaythrough.name}".`,
-      sourceLabel: 'Libreria personale',
+      title:
+        lang === 'en'
+          ? `Added "${newGame.title}" to library (${statusLabel})`
+          : `Aggiunto "${newGame.title}" alla libreria (${statusLabel})`,
+      detail:
+        lang === 'en'
+          ? `Memory card initialized with run "${initialPlaythrough.name}".`
+          : `Inizializzata la scheda di memoria con la run "${initialPlaythrough.name}".`,
+      sourceLabel: lang === 'en' ? 'Personal library' : 'Libreria personale',
       timestamp: now,
     };
 
@@ -259,6 +274,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
 
   updateGameStatus(gameId: string, status: GameStatus): MemoryKeeperDatabase {
     const db = this.loadDatabase();
+    const lang = db.preferences.language || 'it';
     const now = new Date().toISOString();
     let targetGame: Game | undefined;
 
@@ -274,6 +290,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
 
     const activities = [...db.activities];
     if (targetGame) {
+      const statusLabel = STATUS_LABELS[status][lang];
       activities.unshift({
         id: `act-${Date.now()}`,
         gameId: targetGame.id,
@@ -281,9 +298,15 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         gameCoverTheme: targetGame.coverTheme,
         gameCustomCoverUrl: targetGame.customCoverUrl,
         type: 'event',
-        title: `Stato aggiornato in "${STATUS_LABELS[status]}"`,
-        detail: `Lo stato in libreria di ${targetGame.title} è stato modificato dal giocatore.`,
-        sourceLabel: 'Stato libreria',
+        title:
+          lang === 'en'
+            ? `Status updated to "${statusLabel}"`
+            : `Stato aggiornato in "${statusLabel}"`,
+        detail:
+          lang === 'en'
+            ? `Library status for ${targetGame.title} was updated by the player.`
+            : `Lo stato in libreria di ${targetGame.title} è stato modificato dal giocatore.`,
+        sourceLabel: lang === 'en' ? 'Library status' : 'Stato libreria',
         timestamp: now,
       });
     }
@@ -312,6 +335,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
 
   createPlaythrough(input: CreatePlaythroughInput): MemoryKeeperDatabase {
     const db = this.loadDatabase();
+    const lang = db.preferences.language || 'it';
     const now = new Date().toISOString();
     const newPtId = `pt-${Date.now()}`;
     let targetGame: Game | undefined;
@@ -328,8 +352,13 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         hoursPlayed: input.hoursPlayed ?? 0,
         whereILeftOff:
           input.whereILeftOff?.trim() ||
-          'Nuova partita avviata. Scrivi qui dove ti sei fermato al termine della sessione.',
-        nextGoal: 'Definire la direzione iniziale di questa partita.',
+          (lang === 'en'
+            ? 'New playthrough started. Write where you left off at the end of the session here.'
+            : 'Nuova partita avviata. Scrivi qui dove ti sei fermato al termine della sessione.'),
+        nextGoal:
+          lang === 'en'
+            ? 'Define the initial direction for this playthrough.'
+            : 'Definire la direzione iniziale di questa partita.',
         isCompleted: false,
         entries: [],
       };
@@ -352,11 +381,14 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         gameCustomCoverUrl: targetGame.customCoverUrl,
         playthroughName: input.name.trim(),
         type: 'session',
-        title: `Iniziata nuova partita: "${input.name.trim()}"`,
+        title:
+          lang === 'en'
+            ? `Started new playthrough: "${input.name.trim()}"`
+            : `Iniziata nuova partita: "${input.name.trim()}"`,
         detail: input.buildOrStyle
-          ? `Configurazione / Stile: ${input.buildOrStyle}`
-          : 'Nuovo diario multi-playthrough separato.',
-        sourceLabel: 'Gestione partite',
+          ? (lang === 'en' ? `Setup / Style: ${input.buildOrStyle}` : `Configurazione / Stile: ${input.buildOrStyle}`)
+          : (lang === 'en' ? 'New separate multi-playthrough diary.' : 'Nuovo diario multi-playthrough separato.'),
+        sourceLabel: lang === 'en' ? 'Playthrough management' : 'Gestione partite',
         timestamp: now,
       });
     }
@@ -374,6 +406,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
     hoursPlayed?: number
   ): MemoryKeeperDatabase {
     const db = this.loadDatabase();
+    const lang = db.preferences.language || 'it';
     const now = new Date().toISOString();
     let targetGame: Game | undefined;
     let targetPtName = '';
@@ -409,9 +442,12 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         gameCustomCoverUrl: targetGame.customCoverUrl,
         playthroughName: targetPtName,
         type: 'session',
-        title: 'Aggiornato promemoria "Dove mi ero fermato"',
+        title:
+          lang === 'en'
+            ? 'Updated "Where I left off" reminder'
+            : 'Aggiornato promemoria "Dove mi ero fermato"',
         detail: whereILeftOff.trim().slice(0, 140) + (whereILeftOff.trim().length > 140 ? '…' : ''),
-        sourceLabel: 'Ripresa rapida',
+        sourceLabel: lang === 'en' ? 'Quick resume' : 'Ripresa rapida',
         timestamp: now,
       });
     }
@@ -423,6 +459,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
 
   addDiaryEntry(input: AddDiaryEntryInput): MemoryKeeperDatabase {
     const db = this.loadDatabase();
+    const lang = db.preferences.language || 'it';
     const now = new Date().toISOString();
     const category: DiaryCategory = input.category || 'note';
 
@@ -467,8 +504,8 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
     if (targetGame) {
       const activityType = category === 'event' ? 'event' : 'manual_note';
       const heading = newEntry.title
-        ? `Nuovo ricordo nel diario: "${newEntry.title}"`
-        : 'Annotato un nuovo ricordo nel diario personale';
+        ? (lang === 'en' ? `New diary memory: "${newEntry.title}"` : `Nuovo ricordo nel diario: "${newEntry.title}"`)
+        : (lang === 'en' ? 'Added a new personal diary memory' : 'Annotato un nuovo ricordo nel diario personale');
 
       activities.unshift({
         id: `act-${Date.now()}`,
@@ -481,7 +518,7 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
         title: heading,
         detail:
           newEntry.content.slice(0, 145) + (newEntry.content.length > 145 ? '…' : ''),
-        sourceLabel: 'Diario personale',
+        sourceLabel: lang === 'en' ? 'Personal diary' : 'Diario personale',
         timestamp: now,
       });
     }
