@@ -7,9 +7,11 @@ import {
   IconCheck,
   IconCompass,
   IconEdit,
+  IconEyeOff,
   IconExpand,
   IconFeather,
   IconLayers,
+  IconLock,
   IconPin,
   IconPlus,
   IconSparkle,
@@ -22,6 +24,7 @@ import { GameCoverArt } from '../components/visuals/GameCoverArt';
 import { ScreenshotArt } from '../components/visuals/ScreenshotArt';
 import { useMemoryKeeper } from '../hooks/useMemoryKeeper';
 import {
+  COMMUNITY_COMMENTS_I18N,
   DIARY_CATEGORY_LABELS_I18N,
   STATUS_LABELS_I18N,
   formatLocalizedDate,
@@ -68,6 +71,8 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
   const {
     games,
     activities,
+    communityComments,
+    profile,
     preferences,
     language,
     t,
@@ -79,7 +84,10 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
     addDiaryEntry,
     togglePinDiaryEntry,
     deleteDiaryEntry,
+    addCommunityComment,
   } = useMemoryKeeper();
+  const communityText = (key: keyof typeof COMMUNITY_COMMENTS_I18N) =>
+    COMMUNITY_COMMENTS_I18N[key][language];
 
   const game = useMemo(
     () => games.find((g) => g.id === gameId || g.slug === gameId),
@@ -110,6 +118,13 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
     useState<ScreenshotSceneId>('elden-siofra');
   const [customScreenshotUrl, setCustomScreenshotUrl] = useState('');
   const [screenshotCaption, setScreenshotCaption] = useState('');
+  const [communityDraft, setCommunityDraft] = useState('');
+  const [communityHasSpoiler, setCommunityHasSpoiler] = useState(false);
+  const [communitySpoilerContext, setCommunitySpoilerContext] = useState('');
+  const [pendingSpoilerId, setPendingSpoilerId] = useState<string | null>(null);
+  const [revealedSpoilers, setRevealedSpoilers] = useState<Set<string>>(
+    () => new Set()
+  );
 
   const [categoryFilter, setCategoryFilter] = useState<'all' | DiaryCategory>('all');
   const [lightboxItem, setLightboxItem] = useState<LightboxItem | null>(null);
@@ -230,6 +245,23 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
     setSelectedCategory('note');
   };
 
+  const handleCommunitySubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!communityDraft.trim()) return;
+
+    addCommunityComment({
+      gameId: game?.id || gameId,
+      content: communityDraft,
+      isSpoiler: communityHasSpoiler,
+      spoilerContext: communityHasSpoiler
+        ? communitySpoilerContext
+        : undefined,
+    });
+    setCommunityDraft('');
+    setCommunityHasSpoiler(false);
+    setCommunitySpoilerContext('');
+  };
+
   const filteredEntries = useMemo(() => {
     const list = activePlaythrough.entries.filter(
       (entry) => categoryFilter === 'all' || entry.category === categoryFilter
@@ -244,6 +276,17 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
   const gameActivities = useMemo(
     () => activities.filter((act) => act.gameId === game.id).slice(0, 8),
     [activities, game.id]
+  );
+
+  const gameCommunityComments = useMemo(
+    () =>
+      communityComments
+        .filter((comment) => comment.gameId === game?.id)
+        .sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        ),
+    [communityComments, game?.id]
   );
 
   const statuses: GameStatus[] = [
@@ -1330,6 +1373,306 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 </div>
               )}
             </section>
+
+            <section
+              aria-label={communityText('title')}
+              className="space-y-5 rounded-3xl border p-5 sm:p-7"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-hairline)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <header className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p
+                    className="text-[10px] font-semibold uppercase tracking-[0.2em]"
+                    style={{ color: 'var(--accent-primary)' }}
+                  >
+                    {communityText('community')}
+                  </p>
+                  <h2 className="mt-1 font-serif text-2xl font-semibold">
+                    {communityText('title')}
+                    <span className="ml-2 align-middle font-sans text-sm font-normal">
+                      ({gameCommunityComments.length})
+                    </span>
+                  </h2>
+                  <p
+                    className="mt-1 text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {communityText('subtitle')}
+                  </p>
+                </div>
+                <span
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium"
+                  style={{
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--accent-primary)',
+                  }}
+                >
+                  <IconFeather className="h-3.5 w-3.5" />
+                  {communityText('community')}
+                </span>
+              </header>
+
+              <form
+                onSubmit={handleCommunitySubmit}
+                className="space-y-3 rounded-2xl border p-4 sm:p-5"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-hairline)',
+                }}
+              >
+                <div className="flex items-center gap-2 text-xs">
+                  <span
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      color: 'var(--accent-primary-fg)',
+                    }}
+                  >
+                    {(profile.displayName || profile.nickname || '?')
+                      .slice(0, 1)
+                      .toLocaleUpperCase()}
+                  </span>
+                  <span className="font-medium">{profile.displayName}</span>
+                  <span style={{ color: 'var(--text-secondary)' }}>
+                    {profile.nickname}
+                  </span>
+                  <span
+                    className="ml-auto hidden sm:inline"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {communityText('composerTitle')}
+                  </span>
+                </div>
+
+                <label className="sr-only" htmlFor="community-comment">
+                  {communityText('placeholder')}
+                </label>
+                <textarea
+                  id="community-comment"
+                  rows={3}
+                  required
+                  value={communityDraft}
+                  onChange={(e) => setCommunityDraft(e.target.value)}
+                  placeholder={communityText('placeholder')}
+                  className="w-full resize-y rounded-xl border px-3.5 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--text-primary)',
+                    outlineColor: 'var(--accent-primary)',
+                  }}
+                />
+
+                <div
+                  className="flex flex-col gap-3 border-t pt-3 sm:flex-row sm:items-center sm:justify-between"
+                  style={{ borderColor: 'var(--border-hairline)' }}
+                >
+                  <div className="space-y-2">
+                    <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={communityHasSpoiler}
+                        onChange={(e) =>
+                          setCommunityHasSpoiler(e.target.checked)
+                        }
+                        className="h-4 w-4 rounded"
+                        style={{ accentColor: 'var(--accent-primary)' }}
+                      />
+                      <IconEyeOff
+                        className="h-4 w-4"
+                      />
+                      {communityText('spoilerCheckbox')}
+                    </label>
+                    {communityHasSpoiler && (
+                      <div className="pl-6">
+                        <label
+                          className="sr-only"
+                          htmlFor="community-spoiler-context"
+                        >
+                          {communityText('spoilerContext')}
+                        </label>
+                        <input
+                          id="community-spoiler-context"
+                          type="text"
+                          value={communitySpoilerContext}
+                          onChange={(e) =>
+                            setCommunitySpoilerContext(e.target.value)
+                          }
+                          placeholder={communityText(
+                            'spoilerContextPlaceholder'
+                          )}
+                          className="w-full rounded-lg border px-3 py-1.5 text-xs focus:outline-none sm:w-64"
+                          style={{
+                            backgroundColor: 'var(--bg-surface)',
+                            borderColor: 'var(--border-hairline)',
+                            color: 'var(--text-primary)',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={!communityDraft.trim()}
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-50"
+                    style={{
+                      backgroundColor: 'var(--accent-primary)',
+                      borderColor: 'var(--accent-primary)',
+                      color: 'var(--accent-primary-fg)',
+                    }}
+                  >
+                    <IconPlus className="h-4 w-4" />
+                    {communityText('submit')}
+                  </button>
+                </div>
+              </form>
+
+              {gameCommunityComments.length === 0 ? (
+                <p
+                  className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm"
+                  style={{
+                    borderColor: 'var(--border-hairline)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  {communityText('empty')}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {gameCommunityComments.map((comment) => {
+                    const isSpoilerHidden =
+                      comment.isSpoiler &&
+                      !revealedSpoilers.has(comment.id);
+
+                    return (
+                      <article
+                        key={comment.id}
+                        className="rounded-2xl border p-4 sm:p-5"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-hairline)',
+                        }}
+                      >
+                        <header className="flex flex-wrap items-center gap-2 text-xs">
+                          <span
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-semibold"
+                            style={{
+                              backgroundColor: 'var(--accent-primary)',
+                              color: 'var(--accent-primary-fg)',
+                            }}
+                          >
+                            {(comment.authorName || comment.authorNickname)
+                              .slice(0, 1)
+                              .toLocaleUpperCase()}
+                          </span>
+                          <span className="font-semibold">
+                            {comment.authorName}
+                          </span>
+                          <span style={{ color: 'var(--text-secondary)' }}>
+                            {comment.authorNickname}
+                          </span>
+                          <time
+                            className="ml-auto"
+                            dateTime={comment.createdAt}
+                            style={{ color: 'var(--text-secondary)' }}
+                          >
+                            {formatLocalizedDate(
+                              comment.createdAt,
+                              language,
+                              true
+                            )}
+                          </time>
+                          {comment.isSpoiler && (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--bg-surface)',
+                                borderColor: 'var(--accent-primary)',
+                                color: 'var(--accent-primary)',
+                              }}
+                            >
+                              <IconLock className="h-3 w-3" />
+                              {communityText('spoilerBadge')}
+                              {comment.spoilerContext &&
+                                ` · ${comment.spoilerContext}`}
+                            </span>
+                          )}
+                        </header>
+
+                        <div className="relative mt-3 overflow-hidden rounded-xl">
+                          <p
+                            aria-hidden={isSpoilerHidden}
+                            className="whitespace-pre-line text-sm leading-relaxed transition-[filter] duration-500"
+                            style={{
+                              color: 'var(--text-primary)',
+                              filter: isSpoilerHidden
+                                ? 'blur(7px)'
+                                : 'blur(0)',
+                              userSelect: isSpoilerHidden ? 'none' : 'text',
+                            }}
+                          >
+                            {comment.content}
+                          </p>
+                          {isSpoilerHidden && (
+                            <div
+                              className="absolute inset-0 flex items-center justify-center p-3 text-center backdrop-blur-sm"
+                              style={{
+                                backgroundColor: 'var(--bg-surface)',
+                                opacity: 0.94,
+                              }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPendingSpoilerId(comment.id)
+                                }
+                                className="inline-flex max-w-full items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-semibold transition hover:brightness-105"
+                                style={{
+                                  backgroundColor: 'var(--bg-surface)',
+                                  borderColor: 'var(--accent-primary)',
+                                  color: 'var(--accent-primary)',
+                                }}
+                              >
+                                <IconEyeOff className="h-4 w-4 shrink-0" />
+                                <span>{communityText('viewSpoiler')}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+
+                        {comment.isSpoiler &&
+                          !isSpoilerHidden &&
+                          revealedSpoilers.has(comment.id) && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedSpoilers((previous) => {
+                                  const next = new Set(previous);
+                                  next.delete(comment.id);
+                                  return next;
+                                })
+                              }
+                              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition hover:brightness-105"
+                              style={{
+                                backgroundColor: 'var(--bg-surface)',
+                                borderColor: 'var(--border-hairline)',
+                                color: 'var(--accent-primary)',
+                              }}
+                            >
+                              <IconEyeOff className="h-3.5 w-3.5" />
+                              {communityText('hideAgain')}
+                            </button>
+                          )}
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
           </div>
 
           {/* COLONNA LATERALE (4 col) */}
@@ -1474,6 +1817,94 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
           </aside>
         </div>
       </div>
+
+      {pendingSpoilerId && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="spoiler-confirm-title"
+          aria-describedby="spoiler-confirm-message"
+          onClick={() => setPendingSpoilerId(null)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setPendingSpoilerId(null);
+          }}
+        >
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              backgroundColor: 'var(--bg-primary)',
+              opacity: 0.88,
+            }}
+          />
+          <div
+            className="relative w-full max-w-md rounded-3xl border p-6 shadow-2xl sm:p-7"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-hairline)',
+              color: 'var(--text-primary)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--accent-primary)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              <IconEyeOff className="h-5 w-5" />
+            </div>
+            <h2
+              id="spoiler-confirm-title"
+              className="font-serif text-xl font-semibold"
+            >
+              {communityText('confirmTitle')}
+            </h2>
+            <p
+              id="spoiler-confirm-message"
+              className="mt-2 text-sm leading-relaxed"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {communityText('confirmMessage')}
+            </p>
+            <div className="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setPendingSpoilerId(null)}
+                className="rounded-xl border px-4 py-2.5 text-sm font-medium transition hover:brightness-105"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {communityText('cancel')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRevealedSpoilers((previous) =>
+                    new Set(previous).add(pendingSpoilerId)
+                  );
+                  setPendingSpoilerId(null);
+                }}
+                className="rounded-xl border px-4 py-2.5 text-sm font-semibold transition hover:brightness-105"
+                style={{
+                  backgroundColor: 'var(--accent-primary)',
+                  borderColor: 'var(--accent-primary)',
+                  color: 'var(--accent-primary-fg)',
+                }}
+              >
+                {communityText('showComment')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <LightboxModal
         item={lightboxItem}

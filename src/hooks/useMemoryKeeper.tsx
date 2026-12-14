@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from '
 import { DEMO_GAMES, DEMO_USER_PROFILE } from '../data/demoData';
 import {
   DEMO_ACTIVITIES_EN_TRANSLATIONS,
+  DEMO_COMMENTS_EN_TRANSLATIONS,
   DEMO_GAME_EN_TRANSLATIONS,
   STATUS_LABELS_I18N,
   pickLang,
@@ -10,6 +11,7 @@ import { authService } from '../services/authService';
 import {
   AddDiaryEntryInput,
   AddGameInput,
+  AddCommunityCommentInput,
   CreatePlaythroughInput,
   memoryKeeperRepository,
 } from '../services/repository';
@@ -20,6 +22,7 @@ import {
   AppRoute,
   AppTheme,
   AuthSession,
+  CommunityComment,
   Game,
   GameStatus,
   UserProfile,
@@ -33,6 +36,7 @@ import {
 interface MemoryKeeperContextValue {
   games: Game[];
   activities: ActivityItem[];
+  communityComments: CommunityComment[];
   profile: UserProfile;
   preferences: AppPreferences;
   language: AppLanguage;
@@ -60,6 +64,7 @@ interface MemoryKeeperContextValue {
   addDiaryEntry: (input: AddDiaryEntryInput) => void;
   togglePinDiaryEntry: (gameId: string, playthroughId: string, entryId: string) => void;
   deleteDiaryEntry: (gameId: string, playthroughId: string, entryId: string) => void;
+  addCommunityComment: (input: AddCommunityCommentInput) => void;
   updateProfile: (updates: Partial<UserProfile>) => void;
   updatePreferences: (updates: Partial<AppPreferences>) => void;
   resetDemoData: () => void;
@@ -305,6 +310,22 @@ function localizeActivitiesForDisplay(
   });
 }
 
+function localizeCommentsForDisplay(
+  comments: CommunityComment[],
+  lang: AppLanguage
+): CommunityComment[] {
+  if (lang === 'it') return comments;
+  return comments.map((comment) => {
+    const translation = DEMO_COMMENTS_EN_TRANSLATIONS[comment.id];
+    if (!translation || comment.isUserAuthored) return comment;
+    return {
+      ...comment,
+      content: translation.content,
+      spoilerContext: translation.spoilerContext,
+    };
+  });
+}
+
 function localizeProfileForDisplay(
   profile: UserProfile,
   lang: AppLanguage
@@ -513,6 +534,10 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     setDb(memoryKeeperRepository.deleteDiaryEntry(gameId, playthroughId, entryId));
   };
 
+  const addCommunityComment = (input: AddCommunityCommentInput) => {
+    setDb(memoryKeeperRepository.addCommunityComment(input));
+  };
+
   const updateProfile = (updates: Partial<UserProfile>) => {
     setDb(memoryKeeperRepository.updateProfile(updates));
   };
@@ -541,6 +566,11 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     [db.activities, language]
   );
 
+  const localizedCommunityComments = useMemo(
+    () => localizeCommentsForDisplay(db.communityComments, language),
+    [db.communityComments, language]
+  );
+
   const localizedProfile = useMemo(
     () => localizeProfileForDisplay(db.profile, language),
     [db.profile, language]
@@ -550,6 +580,7 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     () => ({
       games: localizedGames,
       activities: localizedActivities,
+      communityComments: localizedCommunityComments,
       profile: localizedProfile,
       preferences: db.preferences,
       language,
@@ -571,6 +602,7 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
       addDiaryEntry,
       togglePinDiaryEntry,
       deleteDiaryEntry,
+      addCommunityComment,
       updateProfile,
       updatePreferences,
       resetDemoData,
@@ -578,6 +610,7 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     [
       localizedGames,
       localizedActivities,
+      localizedCommunityComments,
       localizedProfile,
       db.preferences,
       language,

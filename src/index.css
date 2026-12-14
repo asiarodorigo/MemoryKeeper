@@ -242,6 +242,7 @@ body {
 .app-shell {
   position: relative;
   isolation: isolate;
+  min-height: 100vh;
 }
 
 html[data-adaptive-theme='all'] body::before,

@@ -317,6 +317,127 @@ export const DEMO_GAME_EN_TRANSLATIONS: Record<
   },
 };
 
+export const DEMO_COMMENTS_EN_TRANSLATIONS: Record<
+  string,
+  { content: string; spoilerContext?: string }
+> = {
+  'comm-er-01': {
+    content:
+      'Practical advice for anyone exploring Liurnia and the Altus Plateau: keep a note of the Wandering Mausoleum bells you have already used, otherwise you will forget which Remembrances to duplicate.',
+  },
+  'comm-er-02': {
+    content:
+      'If you are following Millicent’s quest in Elphael, do NOT attack the Ulcerated Tree Spirit on the upper branch with short-range spells: bring Frozen Pots to interrupt Malenia’s Waterfowl Dance after handing over the Unalloyed Gold Needle.',
+    spoilerContext: 'Endgame • Elphael & Millicent/Malenia final boss',
+  },
+  'comm-er-03': {
+    content:
+      'The descent into the Siofra River with the Mistwood elevator remains one of the most memorable moments of my gaming life. Take time to explore it without guides.',
+  },
+  'comm-bg3-01': {
+    content:
+      'Remember to take frequent long rests during the first act: many essential dialogue scenes with Gale, Astarion and Shadowheart only trigger at camp before entering the Mountain Pass.',
+  },
+  'comm-bg3-02': {
+    content:
+      'In the Shadow-Cursed Temple of Shar, do not force Shadowheart into a persuasion check against Nightsong (Dame Aylin): if you have enough approval, let her choose in silence and she will drop the Nightsong weapon herself.',
+    spoilerContext: 'Act 2 • Shar Temple finale & Nightsong',
+  },
+  'comm-bg3-03': {
+    content:
+      'Speaking to animals with the ritual spell every morning completely changes the tone of the campaign. Scratch and the owlbear cub are worth the whole run by themselves.',
+  },
+  'comm-hk-01': {
+    content:
+      'Buy the compass and the coloured pins from Iselda in Dirtmouth immediately: marking the map for routes that lead too high or floors that tremble saves hours of pointless backtracking.',
+  },
+  'comm-hk-02': {
+    content:
+      'To unlock the true ending against The Radiance, unite the two halves of the Kingsoul and descend into the Abyss with the charm equipped to transform it into Void Heart before using the Dream Nail on the Hollow Knight.',
+    spoilerContext: 'Endgame • Abyss & True Final Boss',
+  },
+  'comm-de-01': {
+    content:
+      'Do not be afraid to fail white or red checks: in Disco Elysium, failures often open the most human and memorable dialogues with Kim Kitsuragi.',
+  },
+  'comm-de-02': {
+    content:
+      'On the fortress island in the finale, make sure you have completed Cuno’s quest or the Entropenaut quest: meeting the Insulindian Phasmid after the Deserter’s confession rewards every side investigation.',
+    spoilerContext: 'Final Act • Fortress Island',
+  },
+  'comm-cp-01': {
+    content:
+      'Exploring Dogtown on foot at night without fast travel makes Phantom Liberty much more intense. Always listen to the messages left in the terminals of abandoned shelters.',
+  },
+  'comm-cp-02': {
+    content:
+      'In Firestarter, choosing to help Songbird escape to the spaceport or activate Solomon Reed’s Icebreaker splits the expansion into two completely different finales: make a manual save in Hansen’s laboratory.',
+    spoilerContext: 'Firestarter • Songbird / Reed choice',
+  },
+  'comm-zt-01': {
+    content:
+      'Mark the Dragon Tear memories on the map in the order shown on the walls of the Forgotten Temple: seeing them in chronological sequence completely changes the impact of the story.',
+  },
+  'comm-zt-02': {
+    content:
+      'Before pulling the Master Sword from the Light Dragon’s forehead, make sure you have at least two complete stamina wheels after learning the truth about Zelda and the secret stone.',
+    spoilerContext: 'Dragon Tears & Master Sword',
+  },
+  'comm-hd-01': {
+    content:
+      'Always give Nectar to Skelly and Cerberus in the first attempts: their keepsakes provide the perfect survival margin for learning the boss patterns in Elysium.',
+  },
+  'comm-hd-02': {
+    content:
+      'On the tenth successful escape, Hades lays down his spear and lets you pass without fighting so you can persuade Persephone to return to the House of Hades: do not waste Death Defiance before that room.',
+    spoilerContext: '10th Escape • Main finale with Persephone',
+  },
+};
+
+export const COMMUNITY_COMMENTS_I18N = {
+  title: { it: 'Note della community', en: 'Community Notes' },
+  subtitle: {
+    it: 'Commenti e consigli lasciati da altri giocatori.',
+    en: 'Comments and tips shared by other players.',
+  },
+  empty: {
+    it: 'Nessun commento ancora. Lascia il primo consiglio alla community.',
+    en: 'No comments yet. Share the first tip with the community.',
+  },
+  composerTitle: { it: 'Condividi un pensiero', en: 'Share a thought' },
+  placeholder: {
+    it: 'Un consiglio, una scoperta o un pensiero su questo gioco...',
+    en: 'A tip, discovery, or thought about this game...',
+  },
+  spoilerCheckbox: { it: 'Contiene spoiler', en: 'Contains spoilers' },
+  spoilerContext: {
+    it: 'Contesto spoiler (opzionale)',
+    en: 'Spoiler context (optional)',
+  },
+  spoilerContextPlaceholder: {
+    it: 'Es. Capitolo 3 / Boss finale',
+    en: 'e.g. Chapter 3 / Final boss',
+  },
+  submit: { it: 'Pubblica commento', en: 'Post comment' },
+  spoilerBadge: { it: 'Spoiler', en: 'Spoiler' },
+  viewSpoiler: {
+    it: 'Potrebbe contenere spoiler · Visualizzare comunque?',
+    en: 'May contain spoilers · View anyway?',
+  },
+  confirmTitle: {
+    it: 'Un momento prima di continuare',
+    en: 'A moment before you continue',
+  },
+  confirmMessage: {
+    it: 'Questo commento potrebbe contenere spoiler sulla trama o sul gameplay. Vuoi visualizzarlo comunque?',
+    en: 'This comment may contain story or gameplay spoilers. Do you still want to view it?',
+  },
+  cancel: { it: 'Annulla', en: 'Cancel' },
+  showComment: { it: 'Mostra commento', en: 'Show comment' },
+  hideAgain: { it: 'Nascondi di nuovo', en: 'Hide again' },
+  community: { it: 'Community', en: 'Community' },
+} as const;
+
 export const DEMO_ACTIVITIES_EN_TRANSLATIONS: Record<
   string,
   {

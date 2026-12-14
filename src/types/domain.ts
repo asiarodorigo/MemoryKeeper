@@ -161,10 +161,24 @@ export interface AuthSession {
   lastLoginAt: string;
 }
 
+export interface CommunityComment {
+  id: string;
+  gameId: string;
+  authorName: string;
+  authorNickname: string;
+  authorAccent?: string;
+  content: string;
+  isSpoiler: boolean;
+  spoilerContext?: string;
+  createdAt: string; // ISO date string
+  isUserAuthored?: boolean;
+}
+
 export interface MemoryKeeperDatabase {
   version: number;
   games: Game[];
   activities: ActivityItem[];
+  communityComments: CommunityComment[];
   profile: UserProfile;
   preferences: AppPreferences;
 }

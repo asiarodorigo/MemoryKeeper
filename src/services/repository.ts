@@ -1,7 +1,13 @@
-import { createInitialDatabase, DEMO_ACTIVITIES, DEMO_GAMES } from '../data/demoData';
+import {
+  createInitialDatabase,
+  DEMO_ACTIVITIES,
+  DEMO_COMMUNITY_COMMENTS,
+  DEMO_GAMES,
+} from '../data/demoData';
 import {
   ActivityItem,
   AppPreferences,
+  CommunityComment,
   DiaryCategory,
   DiaryEntry,
   Game,
@@ -50,6 +56,13 @@ export interface CreatePlaythroughInput {
   hoursPlayed?: number;
 }
 
+export interface AddCommunityCommentInput {
+  gameId: string;
+  content: string;
+  isSpoiler: boolean;
+  spoilerContext?: string;
+}
+
 export interface MemoryKeeperRepository {
   loadDatabase(): MemoryKeeperDatabase;
   saveDatabase(db: MemoryKeeperDatabase): void;
@@ -70,6 +83,7 @@ export interface MemoryKeeperRepository {
   deleteDiaryEntry(gameId: string, playthroughId: string, entryId: string): MemoryKeeperDatabase;
   updateProfile(profile: Partial<UserProfile>): MemoryKeeperDatabase;
   updatePreferences(preferences: Partial<AppPreferences>): MemoryKeeperDatabase;
+  addCommunityComment(input: AddCommunityCommentInput): MemoryKeeperDatabase;
 }
 
 const STATUS_LABELS: Record<GameStatus, { it: string; en: string }> = {
@@ -163,6 +177,13 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
           }
           return act;
         });
+      }
+
+      if (!Array.isArray(parsed.communityComments)) {
+        parsed.communityComments = DEMO_COMMUNITY_COMMENTS.map((comment) => ({
+          ...comment,
+        }));
+        didBackfill = true;
       }
 
       if (didBackfill) {
@@ -579,6 +600,34 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
     });
 
     const nextDb: MemoryKeeperDatabase = { ...db, games };
+    this.saveDatabase(nextDb);
+    return nextDb;
+  }
+
+  addCommunityComment(input: AddCommunityCommentInput): MemoryKeeperDatabase {
+    const db = this.loadDatabase();
+    const now = new Date().toISOString();
+    const comment: CommunityComment = {
+      id: `comm-user-${Date.now()}`,
+      gameId: input.gameId,
+      authorName: db.profile.displayName,
+      authorNickname: db.profile.nickname,
+      authorAccent: db.profile.avatarAccent,
+      content: input.content.trim(),
+      isSpoiler: input.isSpoiler,
+      spoilerContext: input.isSpoiler
+        ? input.spoilerContext?.trim() || undefined
+        : undefined,
+      createdAt: now,
+      isUserAuthored: true,
+    };
+
+    if (!comment.content) return db;
+
+    const nextDb: MemoryKeeperDatabase = {
+      ...db,
+      communityComments: [comment, ...db.communityComments],
+    };
     this.saveDatabase(nextDb);
     return nextDb;
   }

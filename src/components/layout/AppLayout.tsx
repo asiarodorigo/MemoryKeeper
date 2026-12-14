@@ -100,7 +100,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 
   return (
     <div
-      className="archive-noise min-h-screen bg-archive-bg text-archive-text flex flex-col md:flex-row"
+      className="archive-noise min-h-screen bg-archive-bg text-archive-text flex flex-col md:flex-row md:items-stretch"
       data-custom-theme={customThemeActive ? 'true' : 'false'}
     >
       {/* HEADER MOBILE (< md) */}
@@ -195,9 +195,15 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       {/* SIDEBAR SINISTRA (desktop / tablet) */}
       <aside
         aria-label={t('Barra laterale principale', 'Main sidebar')}
-        className={`mk-sidebar hidden md:sticky md:top-0 md:flex md:h-screen md:shrink-0 md:flex-col md:justify-between overflow-y-auto border-r border-archive-border bg-archive-surface transition-all duration-300 ${
+        className={`mk-sidebar hidden md:flex md:min-h-screen md:shrink-0 md:self-stretch md:flex-col md:justify-between border-r border-archive-border bg-archive-surface transition-all duration-300 ${
           tabletCollapsed ? 'md:w-20 lg:w-64' : 'md:w-60 lg:w-64'
         }`}
+        style={{
+          backgroundColor: customThemeActive
+            ? 'var(--bg-sidebar)'
+            : 'var(--bg-surface)',
+          borderColor: 'var(--border-hairline)',
+        }}
       >
         <div className="p-4 lg:p-5">
           <div className="flex items-center justify-between px-1">
@@ -272,14 +278,22 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
               type="button"
               onClick={() => navigate({ page: 'profile' })}
               aria-current={route.page === 'profile' ? 'page' : undefined}
-              className={`flex min-h-[120px] w-24 flex-col items-center justify-center gap-2.5 rounded-full px-3 py-8 text-center text-sm font-medium transition ${
+              className={`flex min-h-0 items-center justify-center gap-[0.6rem] rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
                 route.page === 'profile'
                   ? 'mk-filter-active border border-archive-border bg-archive-elevated text-archive-text shadow-sm'
                   : 'border border-transparent text-archive-muted hover:bg-archive-elevated/60 hover:text-archive-text'
+              } ${
+                tabletCollapsed
+                  ? 'w-10 px-0 lg:w-full lg:px-3'
+                  : 'w-full'
               }`}
             >
               <Avatar name={profile.displayName} accent={profile.avatarAccent} />
-              <span className="leading-tight tracking-tight">
+              <span
+                className={`leading-tight tracking-tight ${
+                  tabletCollapsed ? 'hidden lg:inline' : 'inline'
+                }`}
+              >
                 {t('Account', 'Account')}
               </span>
             </button>

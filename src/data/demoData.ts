@@ -1,6 +1,7 @@
 import {
   ActivityItem,
   AppPreferences,
+  CommunityComment,
   Game,
   MemoryKeeperDatabase,
   SuggestedGameTemplate,
@@ -656,11 +657,213 @@ export const SUGGESTED_GAME_TEMPLATES: SuggestedGameTemplate[] = [
   },
 ];
 
+export const DEMO_COMMUNITY_COMMENTS: CommunityComment[] = [
+  // ELDEN RING
+  {
+    id: 'comm-er-01',
+    gameId: 'game-elden-ring',
+    authorName: 'Chiara Bellini',
+    authorNickname: '@chiara_tarnished',
+    authorAccent: '#b8860b',
+    content:
+      'Consiglio spassionato per chi esplora Liurnia e l’Altopiano di Altus: tenete un appunto sulle campane dei Mausolei Erranti che avete già usato, altrimenti a fine run non ricordate più quali Rimembranze duplicare.',
+    isSpoiler: false,
+    createdAt: '2026-11-29T18:20:00.000Z',
+  },
+  {
+    id: 'comm-er-02',
+    gameId: 'game-elden-ring',
+    authorName: 'Lorenzo Rinaldi',
+    authorNickname: '@lorenzo_souls',
+    authorAccent: '#7c6af2',
+    content:
+      'Se state seguendo la quest di Millicent a Elphael, NON attaccate lo Spirito Arboteo Ulcerato dal ramo alto con gli incantesimi a corto raggio: portate i Vasi Congelanti per interrompere la Danza dell’Acqua di Malenia subito dopo aver consegnato l’Ago d’Oro Puro.',
+    isSpoiler: true,
+    spoilerContext: 'Endgame • Elphael & Boss finale di Millicent/Malenia',
+    createdAt: '2026-11-30T21:45:00.000Z',
+  },
+  {
+    id: 'comm-er-03',
+    gameId: 'game-elden-ring',
+    authorName: 'Matteo Serra',
+    authorNickname: '@matteo_runes',
+    authorAccent: '#2e8b57',
+    content:
+      'La discesa nel Fiume Siofra con l’ascensore a Mistwood resta uno dei momenti più memorabili della mia vita da videogiocatore. Prendetevi il tempo di esplorarlo senza guide.',
+    isSpoiler: false,
+    createdAt: '2026-11-25T15:10:00.000Z',
+  },
+
+  // BALDUR'S GATE 3
+  {
+    id: 'comm-bg3-01',
+    gameId: 'game-baldurs-gate-3',
+    authorName: 'Elena Ferri',
+    authorNickname: '@elena_d20',
+    authorAccent: '#c05621',
+    content:
+      'Ricordatevi di fare riposi lunghi frequenti anche nel primo atto: tantissime scene di dialogo fondamentali con Gale, Astarion e Cuorescuro si attivano solo all’accampamento prima di entrare nel Passo Montano.',
+    isSpoiler: false,
+    createdAt: '2026-11-27T19:30:00.000Z',
+  },
+  {
+    id: 'comm-bg3-02',
+    gameId: 'game-baldurs-gate-3',
+    authorName: 'Davide Conti',
+    authorNickname: '@davide_bhaal',
+    authorAccent: '#9b2c2c',
+    content:
+      'Nella Coltre Oscura del Tempio di Shar, non forzate Cuorescuro con un tiro di Persuasione contro Canto Notturno (Dame Aylin): se avete costruito abbastanza approvazione, lasciate scegliere a lei in silenzio e getterà la Lancia della Notte da sola.',
+    isSpoiler: true,
+    spoilerContext: 'Atto 2 • Finale Tempio di Shar & Canto Notturno',
+    createdAt: '2026-11-28T22:15:00.000Z',
+  },
+  {
+    id: 'comm-bg3-03',
+    gameId: 'game-baldurs-gate-3',
+    authorName: 'Sofia Greco',
+    authorNickname: '@sofia_bard',
+    authorAccent: '#6b46c1',
+    content:
+      'Parlare con gli animali usando l’incantesimo rituale ogni mattina cambia completamente il tono della campagna. Graffio e il cucciolo di orsogufo valgono da soli tutta la run.',
+    isSpoiler: false,
+    createdAt: '2026-11-21T14:05:00.000Z',
+  },
+
+  // HOLLOW KNIGHT
+  {
+    id: 'comm-hk-01',
+    gameId: 'game-hollow-knight',
+    authorName: 'Marco Vitali',
+    authorNickname: '@marco_hallownest',
+    authorAccent: '#3182ce',
+    content:
+      'Comprate subito la bussola e gli spilli colorati da Iselda a Pulveria: annotare sulla mappa i passaggi troppo alti o i pavimenti che tremano vi risparmia ore di backtracking a vuoto.',
+    isSpoiler: false,
+    createdAt: '2026-11-26T17:40:00.000Z',
+  },
+  {
+    id: 'comm-hk-02',
+    gameId: 'game-hollow-knight',
+    authorName: 'Giulia Marchetti',
+    authorNickname: '@giulia_void',
+    authorAccent: '#4a5568',
+    content:
+      'Per sbloccare il vero finale contro Lo Splendore, dovete unire le due metà dell’Anima Reale e scendere nell’Abisso con l’amuleto equipaggiato per trasformarlo nel Cuore di Vuoto prima di usare l’Aculeo dei Sogni sul Cavaliere Vacuo.',
+    isSpoiler: true,
+    spoilerContext: 'Endgame • Abisso & Vero Boss Finale',
+    createdAt: '2026-11-29T20:05:00.000Z',
+  },
+
+  // DISCO ELYSIUM
+  {
+    id: 'comm-de-01',
+    gameId: 'game-disco-elysium',
+    authorName: 'Federico Longo',
+    authorNickname: '@fede_revachol',
+    authorAccent: '#b7791f',
+    content:
+      'Non abbiate paura di fallire i check bianchi o rossi: in Disco Elysium i fallimenti aprono spesso i dialoghi più umani e memorabili con Kim Kitsuragi.',
+    isSpoiler: false,
+    createdAt: '2026-11-24T19:00:00.000Z',
+  },
+  {
+    id: 'comm-de-02',
+    gameId: 'game-disco-elysium',
+    authorName: 'Sara De Luca',
+    authorNickname: '@sara_inland',
+    authorAccent: '#2b6cb0',
+    content:
+      'Sull’isola della fortezza nel finale, assicuratevi di aver completato la quest di Cuno o degli entorponauti: l’incontro con il Fasmide Insulindico dopo la confessione del Disertore ripaga ogni singola indagine secondaria.',
+    isSpoiler: true,
+    spoilerContext: 'Atto Finale • Isola della Fortezza',
+    createdAt: '2026-11-27T23:10:00.000Z',
+  },
+
+  // CYBERPUNK 2077
+  {
+    id: 'comm-cp-01',
+    gameId: 'game-cyberpunk-2077',
+    authorName: 'Andrea Testa',
+    authorNickname: '@andrea_nightcity',
+    authorAccent: '#d69e2e',
+    content:
+      'Girare per Dogtown a piedi di notte senza viaggio rapido rende Phantom Liberty molto più intenso. Ascoltate sempre i messaggi lasciati nei terminali dei rifugi abbandonati.',
+    isSpoiler: false,
+    createdAt: '2026-11-25T21:00:00.000Z',
+  },
+  {
+    id: 'comm-cp-02',
+    gameId: 'game-cyberpunk-2077',
+    authorName: 'Martina Villa',
+    authorNickname: '@martina_edgerunner',
+    authorAccent: '#e53e3e',
+    content:
+      'Nella missione Firestarter, la scelta tra aiutare Songbird a fuggire verso lo spazioporto o attivare l’Icebreaker di Solomon Reed divide l’espansione in due atti finali completamente diversi: fate un salvataggio manuale nel laboratorio di Hansen.',
+    isSpoiler: true,
+    spoilerContext: 'Missione Firestarter • Bivio Songbird / Reed',
+    createdAt: '2026-11-28T16:50:00.000Z',
+  },
+
+  // ZELDA: TEARS OF THE KINGDOM
+  {
+    id: 'comm-zt-01',
+    gameId: 'game-zelda-totk',
+    authorName: 'Nicola Sartori',
+    authorNickname: '@nicola_zonai',
+    authorAccent: '#38a169',
+    content:
+      'Segnate sulla mappa i glifi dei Ricordi del Drago nell’ordine mostrato sulle pareti del Tempio Dimenticato: vederli in sequenza cronologica cambia totalmente l’impatto della storia.',
+    isSpoiler: false,
+    createdAt: '2026-11-22T18:15:00.000Z',
+  },
+  {
+    id: 'comm-zt-02',
+    gameId: 'game-zelda-totk',
+    authorName: 'Alice Romano',
+    authorNickname: '@alice_hyrule',
+    authorAccent: '#319795',
+    content:
+      'Prima di estrarre la Spada Suprema dalla fronte del Drago Chiaro, assicuratevi di avere almeno due cerchi completi di vigore dopo la verità sull’Inghiottimento della gemma segreta da parte di Zelda.',
+    isSpoiler: true,
+    spoilerContext: 'Lacrime del Drago & Spada Suprema',
+    createdAt: '2026-11-26T20:40:00.000Z',
+  },
+
+  // HADES
+  {
+    id: 'comm-hd-01',
+    gameId: 'game-hades',
+    authorName: 'Tommaso Galli',
+    authorNickname: '@tommaso_styx',
+    authorAccent: '#dd6b20',
+    content:
+      'Regalate sempre il Nettare a Skelly e a Cerbero nei primi tentativi: i loro cimeli vi danno quel margine di sopravvivenza perfetto per imparare i pattern dei boss dell’Eliso.',
+    isSpoiler: false,
+    createdAt: '2026-11-20T17:25:00.000Z',
+  },
+  {
+    id: 'comm-hd-02',
+    gameId: 'game-hades',
+    authorName: 'Beatrice Neri',
+    authorNickname: '@bea_olympus',
+    authorAccent: '#c53030',
+    content:
+      'Alla decima fuga riuscita, Ade depone la lancia e vi lascia passare senza combattere per permettervi di convincere Persefone a tornare nella Casa dell’Ade: non sprecate i Rifiuti di Morte prima di quella stanza.',
+    isSpoiler: true,
+    spoilerContext: '10ª Fuga • Finale principale con Persefone',
+    createdAt: '2026-11-23T22:00:00.000Z',
+  },
+];
+
 export function createInitialDatabase(): MemoryKeeperDatabase {
   return {
     version: 1,
     games: JSON.parse(JSON.stringify(DEMO_GAMES)) as Game[],
     activities: JSON.parse(JSON.stringify(DEMO_ACTIVITIES)) as ActivityItem[],
+    communityComments: JSON.parse(
+      JSON.stringify(DEMO_COMMUNITY_COMMENTS)
+    ) as CommunityComment[],
     profile: JSON.parse(JSON.stringify(DEMO_USER_PROFILE)) as UserProfile,
     preferences: JSON.parse(JSON.stringify(DEMO_PREFERENCES)) as AppPreferences,
   };
