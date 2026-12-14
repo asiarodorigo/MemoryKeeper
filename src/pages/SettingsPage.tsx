@@ -63,7 +63,8 @@ function extractPaletteFromImage(img: HTMLImageElement): CustomThemePalette {
     const bb = data[i + 2];
     const brightness = (rr + gg + bb) / 3;
     r += rr; g += gg; b += bb; count++;
-    if (brightness > 60 && brightness < 220) {
+    // Preferisce pixel colorati (non troppo scuri/chiari) per evitare palette "spente"
+    if (brightness > 45 && brightness < 235) {
       r2 += rr; g2 += gg; b2 += bb; count2++;
     }
   }
@@ -71,14 +72,15 @@ function extractPaletteFromImage(img: HTMLImageElement): CustomThemePalette {
   const ar = (use2 ? r2 : r) / Math.max(1, use2 ? count2 : count);
   const ag = (use2 ? g2 : g) / Math.max(1, use2 ? count2 : count);
   const ab = (use2 ? b2 : b) / Math.max(1, use2 ? count2 : count);
-  const accent = mixWithBlack(rgbToHex(ar, ag, ab), 0.15);
-  const accentMemory = mixWithBlack(rgbToHex(ar, ag, ab), 0.28);
-  const border = mixWithWhite(accentMemory, 0.25);
+  // Accent principale più saturo/leggibile (usato per UI e dettagli)
+  const accent = mixWithBlack(rgbToHex(ar, ag, ab), 0.05);
+  const accentMemory = mixWithBlack(rgbToHex(ar, ag, ab), 0.18);
+  const border = mixWithWhite(accentMemory, 0.18);
   return {
     accent,
-    accentSoft: `rgba(${clamp(Math.round(ar),0,255)}, ${clamp(Math.round(ag),0,255)}, ${clamp(Math.round(ab),0,255)}, 0.18)`,
+    accentSoft: `rgba(${clamp(Math.round(ar),0,255)}, ${clamp(Math.round(ag),0,255)}, ${clamp(Math.round(ab),0,255)}, 0.22)`,
     accentMemory,
-    accentMemorySoft: `rgba(${clamp(Math.round(ar * 0.72),0,255)}, ${clamp(Math.round(ag * 0.72),0,255)}, ${clamp(Math.round(ab * 0.72),0,255)}, 0.20)`,
+    accentMemorySoft: `rgba(${clamp(Math.round(ar * 0.82),0,255)}, ${clamp(Math.round(ag * 0.82),0,255)}, ${clamp(Math.round(ab * 0.82),0,255)}, 0.24)`,
     border,
   };
 }

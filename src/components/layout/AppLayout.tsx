@@ -40,6 +40,10 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         ['--accent-memory' as string]: customTheme.palette.accentMemory,
         ['--accent-memory-soft' as string]: customTheme.palette.accentMemorySoft,
         ['--border-memory' as string]: customTheme.palette.border,
+        ['--mk-accent' as string]: customTheme.palette.accentMemory,
+        ['--mk-accent-soft' as string]: customTheme.palette.accentMemorySoft,
+        ['--mk-accent-ui' as string]: customTheme.palette.accent,
+        ['--mk-accent-ui-soft' as string]: customTheme.palette.accentSoft,
       } as React.CSSProperties)
     : undefined;
 
@@ -111,6 +115,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
     <div
       className="archive-noise min-h-screen bg-archive-bg text-archive-text flex flex-col md:flex-row"
       style={customThemeStyle}
+      data-custom-theme={customThemeActive ? 'true' : 'false'}
     >
       {/* HEADER MOBILE (< md) */}
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-archive-border bg-archive-surface/90 backdrop-blur-md px-4 py-3 md:hidden">

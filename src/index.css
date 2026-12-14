@@ -27,6 +27,10 @@
   --accent-ui-soft: rgba(92, 73, 51, 0.16);
   --accent-memory: #8c5f20;
   --accent-memory-soft: rgba(140, 95, 32, 0.18);
+  --mk-accent: #8c5f20;
+  --mk-accent-soft: rgba(140, 95, 32, 0.18);
+  --mk-accent-ui: #5c4933;
+  --mk-accent-ui-soft: rgba(92, 73, 51, 0.16);
 
   /* Testo inchiostro seppia scuro ad alto contrasto */
   --text-primary: #1e160e;    /* titoli e testo principale */
@@ -55,6 +59,10 @@
   --accent-ui-soft: rgba(201, 184, 150, 0.16);
   --accent-memory: #d4a359;
   --accent-memory-soft: rgba(212, 163, 89, 0.18);
+  --mk-accent: #d4a359;
+  --mk-accent-soft: rgba(212, 163, 89, 0.18);
+  --mk-accent-ui: #c9b896;
+  --mk-accent-ui-soft: rgba(201, 184, 150, 0.16);
 
   --text-primary: #f3efe6;
   --text-secondary: #b7b0a3;
@@ -178,11 +186,82 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* Superfici */
-.glass-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-glass);
+/* Quando è attivo un tema personalizzato (immagine), mappa gli accenti amber/indigo
+   alla palette estratta così l'app cambia colore in base allo sfondo.
+   Usa variabili semantiche (--accent-memory / --accent-ui): le pagine che impostano
+   override locali (es. dettaglio gioco con colore per-titolo) continuano a vincere. */
+[data-custom-theme='true'] {
+  --tw-ring-color: var(--accent-memory-soft);
 }
+[data-custom-theme='true'] .text-amber-50\/95:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-100:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-100\/70:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-200:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-200\/80:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-200\/90:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-300:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-300\/90:not(.force-dark-context *),
+[data-custom-theme='true'] .text-amber-400:not(.force-dark-context *) {
+  color: var(--accent-memory) !important;
+}
+[data-custom-theme='true'] .text-indigo-200:not(.force-dark-context *),
+[data-custom-theme='true'] .text-indigo-300:not(.force-dark-context *) {
+  color: var(--accent-ui) !important;
+}
+[data-custom-theme='true'] .border-amber-300\/15:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-300\/20:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-300\/50:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/20:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/25:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/30:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/35:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/40:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/50:not(.force-dark-context *),
+[data-custom-theme='true'] .border-amber-400\/60:not(.force-dark-context *) {
+  border-color: var(--border-memory) !important;
+}
+[data-custom-theme='true'] .bg-amber-400\/15:not(.force-dark-context *),
+[data-custom-theme='true'] .bg-amber-500\/10:not(.force-dark-context *),
+[data-custom-theme='true'] .bg-amber-500\/15:not(.force-dark-context *),
+[data-custom-theme='true'] .bg-amber-500\/20:not(.force-dark-context *),
+[data-custom-theme='true'] .bg-amber-500\/25:not(.force-dark-context *) {
+  background-color: var(--accent-memory-soft) !important;
+}
+[data-custom-theme='true'] .bg-amber-500:not(.force-dark-context *),
+[data-custom-theme='true'] .bg-amber-600:not(.force-dark-context *) {
+  background-color: var(--accent-memory) !important;
+}
+[data-custom-theme='true'] .from-amber-500:not(.force-dark-context *) {
+  --tw-gradient-from: var(--accent-memory) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+[data-custom-theme='true'] .to-amber-600:not(.force-dark-context *) {
+  --tw-gradient-to: var(--accent-memory) var(--tw-gradient-to-position) !important;
+}
+[data-custom-theme='true'] .shadow-amber-glow:not(.force-dark-context *) {
+  box-shadow: 0 0 32px -6px var(--accent-memory-soft) !important;
+}
+[data-custom-theme='true'] .ring-amber-300\/60:not(.force-dark-context *) {
+  --tw-ring-color: var(--accent-memory-soft) !important;
+}
+[data-custom-theme='true'] .focus\:border-amber-400\/60:focus:not(.force-dark-context *) {
+  border-color: var(--accent-memory) !important;
+}
+[data-custom-theme='true'] .hover\:bg-amber-500\/25:hover:not(.force-dark-context *) {
+  background-color: var(--accent-memory-soft) !important;
+}
+[data-custom-theme='true'] .hover\:text-amber-200:hover:not(.force-dark-context *) {
+  color: var(--accent-memory) !important;
+}
+[data-custom-theme='true'] .border-l-amber-400\/70:not(.force-dark-context *) {
+  border-left-color: var(--accent-memory) !important;
+}
+[data-custom-theme='true'] .accent-amber-500 {
+  accent-color: var(--accent-memory) !important;
+}
+
+/* Superfici */
 
 .glass-panel-memory {
   background: linear-gradient(145deg, var(--accent-memory-soft) 0%, var(--bg-card) 100%);
