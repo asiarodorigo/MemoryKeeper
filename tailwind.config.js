@@ -20,6 +20,15 @@ export default {
           text: 'var(--text-primary)',
           muted: 'var(--text-secondary)',
           subtle: 'var(--text-muted)',
+        },
+        adaptive: {
+          primary: 'var(--accent-primary)',
+          primaryFg: 'var(--accent-primary-fg)',
+          sidebar: 'var(--bg-sidebar)',
+          surface: 'var(--bg-surface)',
+          card: 'var(--bg-card)',
+          hairline: 'var(--border-hairline)',
+          strong: 'var(--border-strong)',
         }
       },
       fontFamily: {

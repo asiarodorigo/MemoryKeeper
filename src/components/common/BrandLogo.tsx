@@ -22,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       className="group inline-flex items-center gap-3 text-left focus:outline-none"
       aria-label="Torna alla pagina principale di MemoryKeeper"
     >
-      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-archive-border bg-archive-elevated shadow-glass transition-transform duration-300 group-hover:scale-105 group-hover:border-archive-amber">
+      <span className="mk-surface relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-archive-border shadow-glass transition-transform duration-300 group-hover:scale-105 group-hover:border-adaptive-strong">
         {!imageFailed && customLogoUrl ? (
           <img
             src={customLogoUrl}
@@ -57,7 +57,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             </defs>
           </svg>
         )}
-        <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-archive-amber ring-2 ring-archive-surface" />
+        <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-adaptive-primary ring-2 ring-archive-surface" />
       </span>
 
       {!compact && (

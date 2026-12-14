@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Token dell'Adaptive Theme Engine: fallback ai temi Pergamena/Dark.
+   Il motore li sovrascrive inline su documentElement quando è attiva un'immagine. */
+:root {
+  --accent-primary: var(--accent-memory);
+  --accent-primary-fg: #ffffff;
+  --surface-base: var(--bg-surface);
+  --card-base: var(--bg-card);
+  --bg-sidebar: transparent;
+  --bg-main-tint: transparent;
+  --border-hairline: var(--border-glass);
+  --border-strong: var(--border-glass-strong);
+  --adaptive-image-url: none;
+  --adaptive-opacity: 0.35;
+  --adaptive-blur: 2px;
+}
+
 /* ============================================================
    MemoryKeeper — Estetica editoriale calda e minimalista
    Modalità LIGHT (pergamena) di default + modalità DARK.
@@ -186,79 +202,115 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* Quando è attivo un tema personalizzato (immagine), mappa gli accenti amber/indigo
-   alla palette estratta così l'app cambia colore in base allo sfondo.
-   Usa variabili semantiche (--accent-memory / --accent-ui): le pagine che impostano
-   override locali (es. dettaglio gioco con colore per-titolo) continuano a vincere. */
-[data-custom-theme='true'] {
-  --tw-ring-color: var(--accent-memory-soft);
+/* Adaptive Theme Engine: superfici, bordi e accenti seguono il colore dominante
+   dell'immagine. Gli override inline per-titolo continuano a vincere sui token globali. */
+html[data-adaptive-theme='all'],
+html[data-adaptive-theme='app'] .app-shell {
+  --accent-ui: var(--accent-primary);
+  --accent-ui-soft: var(--bg-surface);
+  --accent-memory: var(--accent-primary);
+  --accent-memory-soft: var(--bg-card);
+  --border-memory: var(--border-strong);
+  --mk-accent: var(--accent-primary);
+  --mk-accent-soft: var(--bg-card);
+  --mk-accent-ui: var(--accent-primary);
+  --mk-accent-ui-soft: var(--bg-surface);
+  --surface-base: var(--bg-sidebar);
+  --card-base: var(--bg-card);
+  --border-glass: var(--border-hairline);
+  --border-glass-strong: var(--border-strong);
 }
-[data-custom-theme='true'] .text-amber-50\/95:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-100:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-100\/70:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-200:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-200\/80:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-200\/90:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-300:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-300\/90:not(.force-dark-context *),
-[data-custom-theme='true'] .text-amber-400:not(.force-dark-context *) {
-  color: var(--accent-memory) !important;
+
+html[data-adaptive-theme='all'] body {
+  background-color: transparent;
+  background-image: none;
 }
-[data-custom-theme='true'] .text-indigo-200:not(.force-dark-context *),
-[data-custom-theme='true'] .text-indigo-300:not(.force-dark-context *) {
-  color: var(--accent-ui) !important;
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
 }
-[data-custom-theme='true'] .border-amber-300\/15:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-300\/20:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-300\/50:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/20:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/25:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/30:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/35:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/40:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/50:not(.force-dark-context *),
-[data-custom-theme='true'] .border-amber-400\/60:not(.force-dark-context *) {
-  border-color: var(--border-memory) !important;
+
+html[data-adaptive-theme='all'] body::before,
+html[data-adaptive-theme='app'] .app-shell::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--adaptive-image-url);
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--adaptive-blur)) saturate(0.95);
+  opacity: var(--adaptive-opacity);
+  transform: scale(1.04);
 }
-[data-custom-theme='true'] .bg-amber-400\/15:not(.force-dark-context *),
-[data-custom-theme='true'] .bg-amber-500\/10:not(.force-dark-context *),
-[data-custom-theme='true'] .bg-amber-500\/15:not(.force-dark-context *),
-[data-custom-theme='true'] .bg-amber-500\/20:not(.force-dark-context *),
-[data-custom-theme='true'] .bg-amber-500\/25:not(.force-dark-context *) {
-  background-color: var(--accent-memory-soft) !important;
+
+html[data-adaptive-theme='all'] :is(.mk-sidebar),
+html[data-adaptive-theme='app'] .app-shell :is(.mk-sidebar) {
+  background-color: transparent;
+  background-image: linear-gradient(var(--bg-sidebar), var(--bg-sidebar));
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border-color: var(--border-hairline);
 }
-[data-custom-theme='true'] .bg-amber-500:not(.force-dark-context *),
-[data-custom-theme='true'] .bg-amber-600:not(.force-dark-context *) {
-  background-color: var(--accent-memory) !important;
+
+html[data-adaptive-theme='all'] .mk-main-tint,
+html[data-adaptive-theme='app'] .app-shell .mk-main-tint {
+  background-color: var(--bg-main-tint);
 }
-[data-custom-theme='true'] .from-amber-500:not(.force-dark-context *) {
-  --tw-gradient-from: var(--accent-memory) var(--tw-gradient-from-position) !important;
+
+html[data-adaptive-theme='all'] :is(.mk-surface, .mk-bookmark-card, .mk-note-card),
+html[data-adaptive-theme='app'] .app-shell :is(.mk-surface, .mk-bookmark-card, .mk-note-card) {
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)), var(--card-base);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: var(--border-hairline);
+}
+
+html[data-adaptive-theme='all'] :is(.mk-primary-button, .mk-filter-active),
+html[data-adaptive-theme='app'] .app-shell :is(.mk-primary-button, .mk-filter-active) {
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-fg);
+  border-color: var(--border-strong);
+}
+
+html[data-adaptive-theme='all'] :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400, .text-indigo-200, .text-indigo-300):not(.force-dark-context *):not(.force-dark-context),
+html[data-adaptive-theme='app'] .app-shell :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400, .text-indigo-200, .text-indigo-300):not(.force-dark-context *):not(.force-dark-context) {
+  color: var(--accent-primary) !important;
+}
+
+html[data-adaptive-theme='all'] :is(.bg-amber-500, .bg-amber-600):not(.force-dark-context *),
+html[data-adaptive-theme='app'] .app-shell :is(.bg-amber-500, .bg-amber-600):not(.force-dark-context *) {
+  background-color: var(--accent-primary) !important;
+  color: var(--accent-primary-fg) !important;
+}
+
+html[data-adaptive-theme='all'] .from-amber-500:not(.force-dark-context *),
+html[data-adaptive-theme='app'] .app-shell .from-amber-500:not(.force-dark-context *) {
+  --tw-gradient-from: var(--accent-primary) var(--tw-gradient-from-position) !important;
   --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
-[data-custom-theme='true'] .to-amber-600:not(.force-dark-context *) {
-  --tw-gradient-to: var(--accent-memory) var(--tw-gradient-to-position) !important;
+
+html[data-adaptive-theme='all'] .to-amber-600:not(.force-dark-context *),
+html[data-adaptive-theme='app'] .app-shell .to-amber-600:not(.force-dark-context *) {
+  --tw-gradient-to: var(--accent-primary) var(--tw-gradient-to-position) !important;
 }
-[data-custom-theme='true'] .shadow-amber-glow:not(.force-dark-context *) {
-  box-shadow: 0 0 32px -6px var(--accent-memory-soft) !important;
+
+html[data-adaptive-theme='all'] .shadow-amber-glow:not(.force-dark-context *),
+html[data-adaptive-theme='app'] .app-shell .shadow-amber-glow:not(.force-dark-context *) {
+  box-shadow: 0 0 32px -6px var(--accent-primary) !important;
 }
-[data-custom-theme='true'] .ring-amber-300\/60:not(.force-dark-context *) {
-  --tw-ring-color: var(--accent-memory-soft) !important;
+
+html[data-adaptive-theme='all'] .accent-amber-500,
+html[data-adaptive-theme='app'] .app-shell .accent-amber-500 {
+  accent-color: var(--accent-primary) !important;
 }
-[data-custom-theme='true'] .focus\:border-amber-400\/60:focus:not(.force-dark-context *) {
-  border-color: var(--accent-memory) !important;
-}
-[data-custom-theme='true'] .hover\:bg-amber-500\/25:hover:not(.force-dark-context *) {
-  background-color: var(--accent-memory-soft) !important;
-}
-[data-custom-theme='true'] .hover\:text-amber-200:hover:not(.force-dark-context *) {
-  color: var(--accent-memory) !important;
-}
-[data-custom-theme='true'] .border-l-amber-400\/70:not(.force-dark-context *) {
-  border-left-color: var(--accent-memory) !important;
-}
-[data-custom-theme='true'] .accent-amber-500 {
-  accent-color: var(--accent-memory) !important;
+
+html[data-adaptive-theme='all'] .archive-noise,
+html[data-adaptive-theme='app'] .app-shell .archive-noise {
+  background-color: transparent;
 }
 
 /* Superfici */

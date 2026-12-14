@@ -26,16 +26,18 @@ const AppRouter: React.FC = () => {
   }
 
   return (
-    <AppLayout>
-      {route.page === 'library' && <LibraryPage />}
-      {route.page === 'diary' && <DiaryPage />}
-      {route.page === 'game-detail' && (
-        <GameDetailPage gameId={route.gameId} />
-      )}
-      {route.page === 'activity' && <ActivityPage />}
-      {route.page === 'profile' && <ProfilePage />}
-      {route.page === 'settings' && <SettingsPage />}
-    </AppLayout>
+    <div className="app-shell">
+      <AppLayout>
+        {route.page === 'library' && <LibraryPage />}
+        {route.page === 'diary' && <DiaryPage />}
+        {route.page === 'game-detail' && (
+          <GameDetailPage gameId={route.gameId} />
+        )}
+        {route.page === 'activity' && <ActivityPage />}
+        {route.page === 'profile' && <ProfilePage />}
+        {route.page === 'settings' && <SettingsPage />}
+      </AppLayout>
+    </div>
   );
 };
 
