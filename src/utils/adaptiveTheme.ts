@@ -132,3 +132,51 @@ export function computeAdaptiveTokens(rgb: Rgb): AdaptiveThemeTokens {
     },
   };
 }
+
+function loadImage(imageUrl: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    if (/^https?:/i.test(imageUrl)) image.crossOrigin = 'anonymous';
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('image-load-failed'));
+    image.src = imageUrl;
+  });
+}
+
+export async function applyAdaptiveThemeFromImage(
+  imageUrl: string,
+): Promise<AdaptiveThemeTokens | null> {
+  try {
+    const image = await loadImage(imageUrl);
+    const canvas = document.createElement('canvas');
+    canvas.width = 32;
+    canvas.height = 32;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('canvas-context-unavailable');
+
+    ctx.drawImage(image, 0, 0, 32, 32);
+    const data = ctx.getImageData(0, 0, 32, 32).data;
+    const tokens = computeAdaptiveTokens(extractDominantRgb(data));
+    const escapedUrl = imageUrl.replace(/"/g, '\\"');
+
+    for (const key of ADAPTIVE_CSS_KEYS) {
+      const value =
+        key === '--adaptive-image-url'
+          ? `url("${escapedUrl}")`
+          : tokens.cssVars[key];
+      if (value !== undefined) document.documentElement.style.setProperty(key, value);
+    }
+
+    document.documentElement.dataset.adaptiveTheme = 'all';
+    return tokens;
+  } catch {
+    return null;
+  }
+}
+
+export function clearAdaptiveTheme(): void {
+  for (const key of ADAPTIVE_CSS_KEYS) {
+    document.documentElement.style.removeProperty(key);
+  }
+  delete document.documentElement.dataset.adaptiveTheme;
+}

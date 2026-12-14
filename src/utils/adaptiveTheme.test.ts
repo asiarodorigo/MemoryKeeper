@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  applyAdaptiveThemeFromImage,
+  clearAdaptiveTheme,
   computeAdaptiveTokens,
   computeForeground,
   extractDominantRgb,
@@ -67,5 +69,110 @@ describe('computeAdaptiveTokens', () => {
       '--border-strong': 'rgba(220, 40, 40, 0.40)',
       '--adaptive-image-url': expect.any(String),
     });
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('applyAdaptiveThemeFromImage', () => {
+  it('scrive i token sul documentElement e restituisce i valori calcolati', async () => {
+    const setProperty = vi.fn();
+    const removeProperty = vi.fn();
+    const dataset: Record<string, string> = {};
+
+    class FakeImage {
+      crossOrigin = '';
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      private source = '';
+
+      set src(value: string) {
+        this.source = value;
+        queueMicrotask(() => this.onload?.());
+      }
+
+      get src(): string {
+        return this.source;
+      }
+    }
+
+    const ctx = {
+      drawImage: vi.fn(),
+      getImageData: () => ({
+        data: new Uint8ClampedArray([
+          220, 40, 40, 255,
+          220, 40, 40, 255,
+          255, 255, 255, 255,
+          0, 0, 0, 255,
+        ]),
+      }),
+    };
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: () => ctx,
+    };
+
+    vi.stubGlobal('Image', FakeImage);
+    vi.stubGlobal('document', {
+      createElement: () => canvas,
+      documentElement: {
+        style: { setProperty, removeProperty },
+        dataset,
+      },
+    });
+
+    const tokens = await applyAdaptiveThemeFromImage('data:image/png;base64,AAA');
+
+    expect(tokens?.dominantRgb).toEqual([220, 40, 40]);
+    expect(setProperty).toHaveBeenCalledWith('--accent-primary', 'rgb(220, 40, 40)');
+    expect(setProperty).toHaveBeenCalledWith('--accent-primary-fg', '#FFFFFF');
+    expect(setProperty).toHaveBeenCalledWith(
+      '--adaptive-image-url',
+      'url("data:image/png;base64,AAA")',
+    );
+    expect(dataset.adaptiveTheme).toBe('all');
+  });
+
+  it('non scrive token se il canvas è tainted', async () => {
+    const setProperty = vi.fn();
+    class FakeImage {
+      crossOrigin = '';
+      onload: (() => void) | null = null;
+      set src(_value: string) {
+        queueMicrotask(() => this.onload?.());
+      }
+    }
+    const ctx = {
+      drawImage: vi.fn(),
+      getImageData: () => {
+        throw new DOMException('tainted canvas', 'SecurityError');
+      },
+    };
+    vi.stubGlobal('Image', FakeImage);
+    vi.stubGlobal('document', {
+      createElement: () => ({ getContext: () => ctx }),
+      documentElement: { style: { setProperty }, dataset: {} },
+    });
+
+    await expect(applyAdaptiveThemeFromImage('https://example.com/bg.png')).resolves.toBeNull();
+    expect(setProperty).not.toHaveBeenCalled();
+  });
+});
+
+describe('clearAdaptiveTheme', () => {
+  it('rimuove tutte le proprietà inline e l’attributo', () => {
+    const removeProperty = vi.fn();
+    const dataset: Record<string, string> = { adaptiveTheme: 'all' };
+    vi.stubGlobal('document', {
+      documentElement: { style: { removeProperty }, dataset },
+    });
+
+    clearAdaptiveTheme();
+
+    expect(removeProperty).toHaveBeenCalledTimes(11);
+    expect(dataset.adaptiveTheme).toBeUndefined();
   });
 });
