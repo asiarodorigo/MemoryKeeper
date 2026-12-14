@@ -27,6 +27,43 @@ interface NavItem {
   targetRoute: AppRoute;
 }
 
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function mixHex(base: string, accent: string, weight: number): string {
+  const [br, bg, bb] = hexToRgb(base);
+  const [ar, ag, ab] = hexToRgb(accent);
+  const toHex = (v: number) => Math.round(v).toString(16).padStart(2, '0');
+  return `#${toHex(br + (ar - br) * weight)}${toHex(bg + (ag - bg) * weight)}${toHex(bb + (ab - bb) * weight)}`;
+}
+
+const THEME_BASE = {
+  light: {
+    surface: '#d6c39e',
+    elevated: '#efe3ca',
+    card: '#eadbc0',
+    border: '#bba37a',
+    borderStrong: '#a3895e',
+    text: '#1e160e',
+    muted: '#5e4c37',
+  },
+  dark: {
+    surface: '#211e19',
+    elevated: '#2a2620',
+    card: '#211e19',
+    border: '#3a342b',
+    borderStrong: '#4a4338',
+    text: '#f3efe6',
+    muted: '#8a8377',
+  },
+} as const;
+
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const { route, navigate, profile, logout, t, preferences } = useMemoryKeeper();
   const [tabletCollapsed, setTabletCollapsed] = useState(false);
@@ -34,17 +71,32 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const customTheme = preferences.customTheme;
   const customThemeActive = Boolean(customTheme?.enabled && customTheme.imageDataUrl);
   const customThemeStyle: React.CSSProperties | undefined = customThemeActive && customTheme.palette
-    ? ({
-        ['--accent-ui' as string]: customTheme.palette.accent,
-        ['--accent-ui-soft' as string]: customTheme.palette.accentSoft,
-        ['--accent-memory' as string]: customTheme.palette.accentMemory,
-        ['--accent-memory-soft' as string]: customTheme.palette.accentMemorySoft,
-        ['--border-memory' as string]: customTheme.palette.border,
-        ['--mk-accent' as string]: customTheme.palette.accentMemory,
-        ['--mk-accent-soft' as string]: customTheme.palette.accentMemorySoft,
-        ['--mk-accent-ui' as string]: customTheme.palette.accent,
-        ['--mk-accent-ui-soft' as string]: customTheme.palette.accentSoft,
-      } as React.CSSProperties)
+    ? (() => {
+        const base = THEME_BASE[preferences.theme];
+        const accent = customTheme.palette!.accentMemory;
+        const softAccent = customTheme.palette!.accent;
+        const light = preferences.theme === 'light';
+        return {
+          ['--accent-ui' as string]: customTheme.palette!.accent,
+          ['--accent-ui-soft' as string]: customTheme.palette!.accentSoft,
+          ['--accent-memory' as string]: customTheme.palette!.accentMemory,
+          ['--accent-memory-soft' as string]: customTheme.palette!.accentMemorySoft,
+          ['--border-memory' as string]: customTheme.palette!.border,
+          ['--mk-accent' as string]: customTheme.palette!.accentMemory,
+          ['--mk-accent-soft' as string]: customTheme.palette!.accentMemorySoft,
+          ['--mk-accent-ui' as string]: customTheme.palette!.accent,
+          ['--mk-accent-ui-soft' as string]: customTheme.palette!.accentSoft,
+          // Menu laterale, header/footer e card seguono la palette dell'immagine,
+          // mantenendo il contrasto del tema chiaro/scuro di partenza.
+          ['--bg-surface' as string]: mixHex(base.surface, accent, light ? 0.16 : 0.20),
+          ['--bg-elevated' as string]: mixHex(base.elevated, softAccent, light ? 0.10 : 0.14),
+          ['--bg-card' as string]: mixHex(base.card, accent, light ? 0.12 : 0.16),
+          ['--border-glass' as string]: mixHex(base.border, accent, light ? 0.28 : 0.32),
+          ['--border-glass-strong' as string]: mixHex(base.borderStrong, accent, light ? 0.32 : 0.38),
+          ['--text-primary' as string]: base.text,
+          ['--text-muted' as string]: mixHex(base.muted, accent, light ? 0.06 : 0.10),
+        } as React.CSSProperties;
+      })()
     : undefined;
 
   const navItems: NavItem[] = [

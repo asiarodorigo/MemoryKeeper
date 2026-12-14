@@ -22,7 +22,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       className="group inline-flex items-center gap-3 text-left focus:outline-none"
       aria-label="Torna alla pagina principale di MemoryKeeper"
     >
-      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-gradient-to-br from-[#1f1d2b] via-[#15141d] to-[#0d0c12] shadow-glass transition-transform duration-300 group-hover:scale-105 group-hover:border-amber-400/40">
+      <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-archive-border bg-archive-elevated shadow-glass transition-transform duration-300 group-hover:scale-105 group-hover:border-archive-amber">
         {!imageFailed && customLogoUrl ? (
           <img
             src={customLogoUrl}
@@ -57,14 +57,14 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
             </defs>
           </svg>
         )}
-        <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400/80 ring-2 ring-[#09090c]" />
+        <span className="pointer-events-none absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-archive-amber ring-2 ring-archive-surface" />
       </span>
 
       {!compact && (
         <span className="flex flex-col">
-          <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-white">
+          <span className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-archive-text">
             <span>Memory</span>
-            <span className="font-serif italic font-normal text-amber-300/95">
+            <span className="font-serif italic font-normal text-archive-amber">
               Keeper
             </span>
           </span>
