@@ -10,6 +10,10 @@ import {
 } from '../components/common/Icons';
 import { useMemoryKeeper } from '../hooks/useMemoryKeeper';
 import { AppLanguage, CustomThemePalette, CustomThemeSettings, LibraryViewMode } from '../types/domain';
+import {
+  applyAdaptiveThemeFromImage,
+  clearAdaptiveTheme,
+} from '../utils/adaptiveTheme';
 
 function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, n));
@@ -166,13 +170,20 @@ export const SettingsPage: React.FC = () => {
     setCustomThemeError(null);
     try {
       const { dataUrl, palette } = await fileToCustomThemeImage(file);
-      patchCustomTheme({ enabled: true, imageDataUrl: dataUrl, palette });
+      await applyAdaptiveThemeFromImage(dataUrl);
+      patchCustomTheme({
+        enabled: true,
+        imageDataUrl: dataUrl,
+        palette,
+        applyToWholeApp: true,
+      });
     } catch {
       setCustomThemeError(t('Impossibile caricare l\'immagine. Prova con un altro file.', 'Could not load the image. Try another file.'));
     }
   };
 
   const handleResetCustomTheme = () => {
+    clearAdaptiveTheme();
     setCustomThemeError(null);
     patchCustomTheme({
       enabled: false,
@@ -570,10 +581,10 @@ export const SettingsPage: React.FC = () => {
                   <label className="flex items-start gap-3">
                     <input
                       type="checkbox"
-                      checked={false}
-                      disabled
-                      readOnly
+                      checked={customTheme.applyToWholeApp}
+                      onChange={(e) => patchCustomTheme({ applyToWholeApp: e.target.checked })}
                       className="mt-0.5 h-4 w-4 rounded border-white/20 bg-black/20"
+                      style={{ accentColor: 'var(--accent-primary)' }}
                     />
                     <span>
                       <span className="block text-sm font-medium text-white">
@@ -581,14 +592,14 @@ export const SettingsPage: React.FC = () => {
                       </span>
                       <span className="mt-0.5 block text-xs text-archive-muted">
                         {t(
-                          'Per ora la personalizzazione è attiva solo nell\'area app (Libreria, Diario, Esplora, Impostazioni).',
-                          'For now, personalization is active only in the app area (Library, Diary, Explore, Settings).'
+                          'Il tema adattivo colora anche landing, login e tutti i pulsanti dell\'app.',
+                          'The adaptive theme also colors landing, login and all app buttons.'
                         )}
                       </span>
                     </span>
                   </label>
-                  <span className="shrink-0 rounded-md border border-amber-400/30 bg-amber-500/10 px-2 py-1 text-[10px] font-medium text-amber-200">
-                    {t('Futuro sviluppo', 'Future update')}
+                  <span className="shrink-0 rounded-md border border-adaptive-strong bg-adaptive-surface px-2 py-1 text-[10px] font-medium text-adaptive-primary">
+                    {t('Attivo', 'Active')}
                   </span>
                 </div>
               </div>

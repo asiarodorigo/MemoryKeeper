@@ -137,7 +137,7 @@ export interface CustomThemePalette {
 export interface CustomThemeSettings {
   enabled: boolean;
   imageDataUrl?: string;
-  applyToWholeApp: boolean; // previsto per sviluppo futuro
+  applyToWholeApp: boolean; // applica il tema adattivo anche a landing/login
   intensity: number; // 0-100
   blurPx: number; // 0-12
   palette: CustomThemePalette | null;

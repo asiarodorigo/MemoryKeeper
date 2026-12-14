@@ -180,3 +180,7 @@ export function clearAdaptiveTheme(): void {
   }
   delete document.documentElement.dataset.adaptiveTheme;
 }
+
+export function shouldApplyAdaptiveResult(cancelled: boolean): boolean {
+  return !cancelled;
+}

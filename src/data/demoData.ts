@@ -33,7 +33,7 @@ export const DEMO_PREFERENCES: AppPreferences = {
   customTheme: {
     enabled: false,
     imageDataUrl: undefined,
-    applyToWholeApp: false, // solo area app per ora; opzione globale in futuro
+    applyToWholeApp: true,
     intensity: 35,
     blurPx: 2,
     palette: null,

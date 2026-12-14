@@ -24,6 +24,11 @@ import {
   GameStatus,
   UserProfile,
 } from '../types/domain';
+import {
+  applyAdaptiveThemeFromImage,
+  clearAdaptiveTheme,
+  shouldApplyAdaptiveResult,
+} from '../utils/adaptiveTheme';
 
 interface MemoryKeeperContextValue {
   games: Game[];
@@ -341,6 +346,51 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const customTheme = db.preferences.customTheme;
+    const active = Boolean(customTheme.enabled && customTheme.imageDataUrl);
+    let cancelled = false;
+
+    const syncAdaptiveTheme = async () => {
+      if (!active || !customTheme.imageDataUrl) {
+        clearAdaptiveTheme();
+        return;
+      }
+
+      const tokens = await applyAdaptiveThemeFromImage(customTheme.imageDataUrl);
+      if (!shouldApplyAdaptiveResult(cancelled)) return;
+
+      if (!tokens) {
+        clearAdaptiveTheme();
+        return;
+      }
+
+      document.documentElement.dataset.adaptiveTheme = customTheme.applyToWholeApp
+        ? 'all'
+        : 'app';
+      document.documentElement.style.setProperty(
+        '--adaptive-opacity',
+        String(Math.max(0.12, Math.min(0.72, customTheme.intensity / 100))),
+      );
+      document.documentElement.style.setProperty(
+        '--adaptive-blur',
+        `${customTheme.blurPx}px`,
+      );
+    };
+
+    void syncAdaptiveTheme();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    db.preferences.customTheme.enabled,
+    db.preferences.customTheme.imageDataUrl,
+    db.preferences.customTheme.applyToWholeApp,
+    db.preferences.customTheme.intensity,
+    db.preferences.customTheme.blurPx,
+  ]);
 
   useEffect(() => {
     const handleHashChange = () => {

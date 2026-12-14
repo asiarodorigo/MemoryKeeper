@@ -116,7 +116,10 @@ export class LocalStorageMemoryKeeperRepository implements MemoryKeeperRepositor
       } else {
         const ct = parsed.preferences.customTheme as Partial<MemoryKeeperDatabase['preferences']['customTheme']>;
         if (typeof ct.enabled !== 'boolean') { ct.enabled = false; didBackfill = true; }
-        if (typeof ct.applyToWholeApp !== 'boolean') { ct.applyToWholeApp = false; didBackfill = true; }
+        if (typeof ct.applyToWholeApp !== 'boolean') {
+          ct.applyToWholeApp = Boolean(ct.enabled && ct.imageDataUrl);
+          didBackfill = true;
+        }
         if (typeof ct.intensity !== 'number') { ct.intensity = 35; didBackfill = true; }
         if (typeof ct.blurPx !== 'number') { ct.blurPx = 2; didBackfill = true; }
         if (ct.palette === undefined) { ct.palette = null; didBackfill = true; }
