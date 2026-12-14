@@ -43,7 +43,7 @@ export const PublicFooter: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => loginDemo()}
-                  className="transition hover:text-amber-300"
+                  className="transition hover:text-adaptive-primary"
                 >
                   {t('Esplora Libreria Dimostrativa', 'Explore Demo Library')}
                 </button>
@@ -78,7 +78,7 @@ export const PublicFooter: React.FC = () => {
                 'Questo prototipo conserva tutti i tuoi ricordi, le partite multi-playthrough e le preferenze direttamente nel browser tramite ',
                 'This prototype stores all your memories, multi-playthrough runs, and preferences directly in your browser via '
               )}
-              <code className="rounded bg-white/5 px-1.5 py-0.5 text-amber-200">
+              <code className="rounded bg-white/5 px-1.5 py-0.5 text-adaptive-primary">
                 localStorage
               </code>
               {t(

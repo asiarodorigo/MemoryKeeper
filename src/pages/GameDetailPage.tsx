@@ -38,12 +38,12 @@ interface GameDetailPageProps {
 
 function hexToRgba(hex: string, alpha: number): string {
   const clean = hex.replace('#', '').trim();
-  if (clean.length !== 6) return `rgba(212, 163, 89, ${alpha})`;
+  if (clean.length !== 6) return `var(--accent-primary)`;
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
-    return `rgba(212, 163, 89, ${alpha})`;
+    return `var(--accent-primary)`;
   }
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
@@ -171,7 +171,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
         <button
           type="button"
           onClick={() => navigate({ page: 'library' })}
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black"
+          className="mk-primary-button mt-6 inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-sm font-semibold"
         >
           <IconArrowLeft className="h-4 w-4" />
           <span>{t('Torna alla tua libreria', 'Back to your library')}</span>
@@ -355,10 +355,10 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                   updateGameStatus(game.id, e.target.value as GameStatus)
                 }
                 style={{ borderColor: hexToRgba(dominant, 0.45) }}
-                className="rounded-xl border bg-[#12121a]/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md focus:outline-none"
+                className="rounded-xl border bg-archive-elevated/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md focus:outline-none"
               >
                 {statuses.map((st) => (
-                  <option key={st} value={st} className="bg-[#12121a] text-white">
+                  <option key={st} value={st} className="bg-archive-elevated text-white">
                     {STATUS_LABELS_I18N[st][language]}
                   </option>
                 ))}
@@ -555,7 +555,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
             {/* BOX "DOVE MI ERO FERMATO" MODIFICABILE INLINE */}
             <section
               aria-label={t('Promemoria Dove mi ero fermato', 'Where I left off reminder')}
-              className="glass-panel-memory rounded-3xl p-6 sm:p-7 shadow-glass"
+              className="mk-bookmark-card glass-panel-memory rounded-3xl p-6 sm:p-7 shadow-glass"
               style={{
                 background: `linear-gradient(145deg, ${hexToRgba(dominant, 0.22)} 0%, var(--bg-card) 100%)`,
                 borderColor: hexToRgba(dominant, 0.45),
@@ -888,7 +888,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                             "Es. L'incontro sulla balconata...",
                             'e.g. The meeting on the balcony...'
                           )}
-                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/50 focus:outline-none"
+                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
                         />
                       </div>
                       <div>
@@ -903,7 +903,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                           value={noteLocation}
                           onChange={(e) => setNoteLocation(e.target.value)}
                           placeholder="Elphael • Millicent"
-                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/50 focus:outline-none"
+                          className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
                         />
                       </div>
                     </div>
@@ -914,7 +914,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                           type="checkbox"
                           checked={attachScreenshot}
                           onChange={(e) => setAttachScreenshot(e.target.checked)}
-                          className="rounded border-white/20 bg-black text-amber-500 focus:ring-0"
+                          className="rounded border-white/20 bg-black text-adaptive-primary focus:ring-0"
                         />
                         <IconCamera className="h-4 w-4 text-purple-300" />
                         <span>
@@ -941,7 +941,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                   e.target.value as ScreenshotSceneId
                                 )
                               }
-                              className="mt-1 w-full rounded-xl border border-white/15 bg-[#12121a] px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-white/15 bg-archive-elevated px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
                             >
                               {presetScenes.map((sc) => (
                                 <option key={sc.id} value={sc.id}>
@@ -965,7 +965,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                 setCustomScreenshotUrl(e.target.value)
                               }
                               placeholder="https://..."
-                              className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
                             />
                           </div>
 
@@ -986,7 +986,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                 'Es. Uno scorcio catturato prima dello scontro...',
                                 'e.g. A view captured right before the boss fight...'
                               )}
-                              className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none"
+                              className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
                             />
                           </div>
                         </div>

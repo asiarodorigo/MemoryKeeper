@@ -75,6 +75,8 @@
   --accent-ui-soft: rgba(201, 184, 150, 0.16);
   --accent-memory: #d4a359;
   --accent-memory-soft: rgba(212, 163, 89, 0.18);
+  --accent-primary: var(--accent-memory);
+  --accent-primary-fg: #1A1715;
   --mk-accent: #d4a359;
   --mk-accent-soft: rgba(212, 163, 89, 0.18);
   --mk-accent-ui: #c9b896;
@@ -122,13 +124,13 @@ body {
 }
 
 /* Adattamento automatico ad alto contrasto per scritte e superfici in modalità Light (Pergamena) */
-:root[data-theme='light'] .text-white:not(.force-dark-context *):not(.force-dark-context):not(.bg-rose-500):not(.bg-archive-indigo),
-:root[data-theme='light'] .text-slate-100:not(.force-dark-context *):not(.force-dark-context),
-:root[data-theme='light'] .text-slate-200:not(.force-dark-context *):not(.force-dark-context) {
+:root[data-theme='light'] .text-white:not(.force-dark-context *):not(.force-dark-context):not(.bg-rose-500):not(.bg-archive-indigo):not(.mk-primary-button):not(.mk-primary-button *):not(.mk-filter-active):not(.mk-filter-active *):not(.mk-bookmark-card):not(.mk-bookmark-card *),
+:root[data-theme='light'] .text-slate-100:not(.force-dark-context *):not(.force-dark-context):not(.mk-bookmark-card *),
+:root[data-theme='light'] .text-slate-200:not(.force-dark-context *):not(.force-dark-context):not(.mk-bookmark-card *) {
   color: var(--text-primary) !important;
 }
 
-:root[data-theme='light'] .text-slate-300:not(.force-dark-context *):not(.force-dark-context) {
+:root[data-theme='light'] .text-slate-300:not(.force-dark-context *):not(.force-dark-context):not(.mk-bookmark-card *) {
   color: var(--text-secondary) !important;
 }
 
@@ -140,7 +142,7 @@ body {
 :root[data-theme='light'] .text-amber-200\/90:not(.force-dark-context *),
 :root[data-theme='light'] .text-amber-300:not(.force-dark-context *),
 :root[data-theme='light'] .text-amber-300\/90:not(.force-dark-context *) {
-  color: #784b10 !important;
+  color: var(--accent-primary) !important;
 }
 
 :root[data-theme='light'] .text-indigo-200:not(.force-dark-context *),
@@ -204,8 +206,10 @@ body {
 
 /* Adaptive Theme Engine: superfici, bordi e accenti seguono il colore dominante
    dell'immagine. Gli override inline per-titolo continuano a vincere sui token globali. */
-html[data-adaptive-theme='all'],
-html[data-adaptive-theme='app'] .app-shell {
+:root[data-adaptive-theme='all'],
+:root[data-theme][data-adaptive-theme='all'],
+:root[data-adaptive-theme='app'] .app-shell,
+:root[data-theme][data-adaptive-theme='app'] .app-shell {
   --accent-ui: var(--accent-primary);
   --accent-ui-soft: var(--bg-surface);
   --accent-memory: var(--accent-primary);
@@ -215,14 +219,23 @@ html[data-adaptive-theme='app'] .app-shell {
   --mk-accent-soft: var(--bg-card);
   --mk-accent-ui: var(--accent-primary);
   --mk-accent-ui-soft: var(--bg-surface);
+  --bg-elevated: var(--bg-surface);
+  --bg-diary-a: var(--bg-surface);
+  --bg-diary-b: var(--bg-card);
   --surface-base: var(--bg-sidebar);
   --card-base: var(--bg-card);
   --border-glass: var(--border-hairline);
   --border-glass-strong: var(--border-strong);
 }
 
-html[data-adaptive-theme='all'] body {
-  background-color: transparent;
+:root[data-theme='light'][data-adaptive-theme='all'],
+:root[data-theme='light'][data-adaptive-theme='app'] .app-shell {
+  --bg-primary: #f4f1ee;
+}
+
+:root[data-adaptive-theme='all'] body,
+:root[data-theme][data-adaptive-theme='all'] body {
+  background-color: var(--bg-primary);
   background-image: none;
 }
 
@@ -248,11 +261,11 @@ html[data-adaptive-theme='app'] .app-shell::before {
 
 html[data-adaptive-theme='all'] :is(.mk-sidebar),
 html[data-adaptive-theme='app'] .app-shell :is(.mk-sidebar) {
-  background-color: transparent;
-  background-image: linear-gradient(var(--bg-sidebar), var(--bg-sidebar));
+  background-color: var(--bg-sidebar) !important;
+  background-image: none;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border-color: var(--border-hairline);
+  border-color: var(--border-hairline) !important;
 }
 
 html[data-adaptive-theme='all'] .mk-main-tint,
@@ -260,19 +273,47 @@ html[data-adaptive-theme='app'] .app-shell .mk-main-tint {
   background-color: var(--bg-main-tint);
 }
 
-html[data-adaptive-theme='all'] :is(.mk-surface, .mk-bookmark-card, .mk-note-card),
-html[data-adaptive-theme='app'] .app-shell :is(.mk-surface, .mk-bookmark-card, .mk-note-card) {
-  background: linear-gradient(var(--bg-surface), var(--bg-surface)), var(--card-base);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+.mk-surface,
+.mk-note-card,
+.glass-panel {
+  background-color: var(--bg-card);
   border-color: var(--border-hairline);
 }
 
-html[data-adaptive-theme='all'] :is(.mk-primary-button, .mk-filter-active),
-html[data-adaptive-theme='app'] .app-shell :is(.mk-primary-button, .mk-filter-active) {
+html[data-adaptive-theme='all'] :is(.mk-surface, .mk-note-card, .glass-panel),
+html[data-adaptive-theme='app'] .app-shell :is(.mk-surface, .mk-note-card, .glass-panel) {
+  background: var(--bg-card) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: var(--border-hairline) !important;
+}
+
+.mk-bookmark-card:not(.glass-panel-memory) {
   background-color: var(--accent-primary);
   color: var(--accent-primary-fg);
   border-color: var(--border-strong);
+}
+
+.mk-bookmark-card:not(.glass-panel-memory) :is(h1, h2, h3, h4, p, span, div, svg) {
+  color: var(--accent-primary-fg) !important;
+}
+
+html[data-adaptive-theme='all'] .mk-bookmark-card.glass-panel-memory,
+html[data-adaptive-theme='app'] .app-shell .mk-bookmark-card.glass-panel-memory {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.mk-primary-button,
+.mk-filter-active {
+  background-color: var(--accent-primary) !important;
+  color: var(--accent-primary-fg) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.mk-primary-button :is(span, svg),
+.mk-filter-active :is(span, svg) {
+  color: var(--accent-primary-fg) !important;
 }
 
 html[data-adaptive-theme='all'] :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400, .text-indigo-200, .text-indigo-300):not(.force-dark-context *):not(.force-dark-context),

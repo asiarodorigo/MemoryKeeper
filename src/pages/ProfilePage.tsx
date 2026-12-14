@@ -98,7 +98,7 @@ export const ProfilePage: React.FC = () => {
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h2 className="text-2xl font-bold text-white">{displayName}</h2>
-                <span className="rounded-full border border-amber-400/30 bg-amber-500/15 px-3 py-0.5 text-xs font-medium text-amber-200">
+                <span className="rounded-full border border-adaptive-strong bg-adaptive-surface px-3 py-0.5 text-xs font-medium text-adaptive-primary">
                   {nickname}
                 </span>
               </div>
@@ -117,9 +117,9 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-amber-300/15 pt-5 text-center sm:text-left">
+          <div className="mt-7 grid grid-cols-3 gap-4 border-t border-adaptive-hairline pt-5 text-center sm:text-left">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-              <span className="mx-auto sm:mx-0 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+              <span className="mx-auto sm:mx-0 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-adaptive-surface text-adaptive-primary">
                 <IconBookmark className="h-4 w-4" />
               </span>
               <div>
@@ -187,7 +187,7 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={nickname}
                   onChange={(e) => setNickname(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
 
@@ -213,7 +213,7 @@ export const ProfilePage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
 
@@ -230,7 +230,7 @@ export const ProfilePage: React.FC = () => {
                       title={opt.label}
                       className={`h-7 w-7 rounded-full border transition ${
                         avatarAccent === opt.hex
-                          ? 'scale-110 border-white ring-2 ring-amber-300/60'
+                          ? 'scale-110 border-white ring-2 ring-adaptive-strong'
                           : 'border-white/20 opacity-75 hover:opacity-100'
                       }`}
                       style={{ backgroundColor: opt.hex }}
@@ -251,7 +251,7 @@ export const ProfilePage: React.FC = () => {
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 p-3.5 font-serif text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 p-3.5 font-serif text-sm text-white focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -264,7 +264,7 @@ export const ProfilePage: React.FC = () => {
                   type="text"
                   value={favoriteGenre}
                   onChange={(e) => setFavoriteGenre(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
 
@@ -276,7 +276,7 @@ export const ProfilePage: React.FC = () => {
                   type="text"
                   value={primaryPlatform}
                   onChange={(e) => setPrimaryPlatform(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
             </div>
@@ -284,7 +284,7 @@ export const ProfilePage: React.FC = () => {
             <div className="flex justify-end border-t border-white/10 pt-4">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-2.5 text-sm font-semibold text-black shadow-amber-glow transition hover:brightness-110"
+                className="inline-flex items-center gap-2 rounded-xl mk-primary-button border px-6 py-2.5 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
               >
                 <IconCheck className="h-4 w-4" />
                 <span>

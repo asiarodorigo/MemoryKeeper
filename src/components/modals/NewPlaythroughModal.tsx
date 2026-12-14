@@ -102,7 +102,7 @@ export const NewPlaythroughModal: React.FC<NewPlaythroughModalProps> = ({
                 'Es. Run #3 — Magia Pura / NG+ Difficile',
                 'e.g. Run #3 — Pure Sorcery / NG+ Hard'
               )}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
             />
           </div>
 
@@ -122,7 +122,7 @@ export const NewPlaythroughModal: React.FC<NewPlaythroughModalProps> = ({
                   'Es. Livello 45 • Astrologo',
                   'e.g. Level 45 • Astrologer'
                 )}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -135,7 +135,7 @@ export const NewPlaythroughModal: React.FC<NewPlaythroughModalProps> = ({
                 min={0}
                 value={hoursPlayed}
                 onChange={(e) => setHoursPlayed(Number(e.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
               />
             </div>
           </div>
@@ -155,7 +155,7 @@ export const NewPlaythroughModal: React.FC<NewPlaythroughModalProps> = ({
                 "Es. Appena uscito dal tutorial, diretto verso l'Accademia di Raya Lucaria...",
                 'e.g. Just finished the tutorial, heading toward Raya Lucaria Academy...'
               )}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-serif text-sm text-white placeholder:font-sans placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-serif text-sm text-white placeholder:font-sans placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
             />
           </div>
 

@@ -59,7 +59,7 @@ export const PublicNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate({ page: 'library' })}
-              className="inline-flex items-center gap-2 rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-sm font-medium text-amber-100 shadow-amber-glow transition hover:bg-amber-500/25"
+              className="inline-flex items-center gap-2 rounded-xl border border-adaptive-strong bg-adaptive-surface px-4 py-2 text-sm font-medium text-adaptive-primary shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:bg-adaptive-surface"
             >
               <span>{t('Entra nella tua libreria', 'Go to your library')}</span>
               <IconArrowRight className="h-4 w-4" />
@@ -83,7 +83,7 @@ export const PublicNavbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => loginDemo()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/35 bg-amber-500/15 px-3 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/25 sm:text-sm"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-adaptive-strong bg-adaptive-surface px-3 py-2 text-xs font-medium text-adaptive-primary transition hover:bg-adaptive-surface sm:text-sm"
                 title={t(
                   'Accedi subito al prototipo con i dati dimostrativi',
                   'Enter the prototype immediately with demo data'

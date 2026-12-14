@@ -13,80 +13,43 @@ import { AppLanguage, CustomThemePalette, CustomThemeSettings, LibraryViewMode }
 import {
   applyAdaptiveThemeFromImage,
   clearAdaptiveTheme,
+  extractDominantRgb,
+  Rgb,
 } from '../utils/adaptiveTheme';
 
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
+function paletteFromRgb(rgb: Rgb): CustomThemePalette {
+  const [r, g, b] = rgb;
+  const solid = `rgb(${r}, ${g}, ${b})`;
+  return {
+    accent: solid,
+    accentSoft: `rgba(${r}, ${g}, ${b}, 0.22)`,
+    accentMemory: solid,
+    accentMemorySoft: `rgba(${r}, ${g}, ${b}, 0.18)`,
+    border: `rgba(${r}, ${g}, ${b}, 0.40)`,
+  };
 }
 
-function rgbToHex(r: number, g: number, b: number): string {
-  const toHex = (v: number) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
-  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-}
-
-function mixWithWhite(hex: string, amount: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return rgbToHex(r + (255 - r) * amount, g + (255 - g) * amount, b + (255 - b) * amount);
-}
-
-function mixWithBlack(hex: string, amount: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return rgbToHex(r * (1 - amount), g * (1 - amount), b * (1 - amount));
+function paletteFromThemeVars(): CustomThemePalette {
+  return {
+    accent: 'var(--accent-primary)',
+    accentSoft: 'var(--bg-surface)',
+    accentMemory: 'var(--accent-primary)',
+    accentMemorySoft: 'var(--bg-card)',
+    border: 'var(--border-strong)',
+  };
 }
 
 function extractPaletteFromImage(img: HTMLImageElement): CustomThemePalette {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const size = 24;
+  const size = 32;
   canvas.width = size;
   canvas.height = size;
-  if (!ctx) {
-    return {
-      accent: '#8c5f20',
-      accentSoft: 'rgba(140, 95, 32, 0.18)',
-      accentMemory: '#8c5f20',
-      accentMemorySoft: 'rgba(140, 95, 32, 0.18)',
-      border: '#b09260',
-    };
-  }
+  if (!ctx) return paletteFromThemeVars();
+
   ctx.drawImage(img, 0, 0, size, size);
   const data = ctx.getImageData(0, 0, size, size).data;
-  let r = 0, g = 0, b = 0, count = 0;
-  let r2 = 0, g2 = 0, b2 = 0, count2 = 0;
-  for (let i = 0; i < data.length; i += 4) {
-    const alpha = data[i + 3];
-    if (alpha < 40) continue;
-    const rr = data[i];
-    const gg = data[i + 1];
-    const bb = data[i + 2];
-    const brightness = (rr + gg + bb) / 3;
-    r += rr; g += gg; b += bb; count++;
-    // Preferisce pixel colorati (non troppo scuri/chiari) per evitare palette "spente"
-    if (brightness > 45 && brightness < 235) {
-      r2 += rr; g2 += gg; b2 += bb; count2++;
-    }
-  }
-  const use2 = count2 > 10;
-  const ar = (use2 ? r2 : r) / Math.max(1, use2 ? count2 : count);
-  const ag = (use2 ? g2 : g) / Math.max(1, use2 ? count2 : count);
-  const ab = (use2 ? b2 : b) / Math.max(1, use2 ? count2 : count);
-  // Accent principale più saturo/leggibile (usato per UI e dettagli)
-  const accent = mixWithBlack(rgbToHex(ar, ag, ab), 0.05);
-  const accentMemory = mixWithBlack(rgbToHex(ar, ag, ab), 0.18);
-  const border = mixWithWhite(accentMemory, 0.18);
-  return {
-    accent,
-    accentSoft: `rgba(${clamp(Math.round(ar),0,255)}, ${clamp(Math.round(ag),0,255)}, ${clamp(Math.round(ab),0,255)}, 0.22)`,
-    accentMemory,
-    accentMemorySoft: `rgba(${clamp(Math.round(ar * 0.82),0,255)}, ${clamp(Math.round(ag * 0.82),0,255)}, ${clamp(Math.round(ab * 0.82),0,255)}, 0.24)`,
-    border,
-  };
+  return paletteFromRgb(extractDominantRgb(data));
 }
 
 async function fileToCustomThemeImage(file: File): Promise<{ dataUrl: string; palette: CustomThemePalette }> {
@@ -274,7 +237,7 @@ export const SettingsPage: React.FC = () => {
         {/* 1. PREFERENZE ATTIVE (LINGUA, ASPETTO & TIPOGRAFIA) */}
         <section className="glass-panel rounded-3xl p-6 sm:p-8">
           <div className="border-b border-white/10 pb-4">
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-archive-text">
               {t(
                 'Lingua & Esperienza Visiva (“Archivio Dark”)',
                 'Language & Visual Experience (“Archivio Dark”)'
@@ -292,7 +255,7 @@ export const SettingsPage: React.FC = () => {
             {/* Selettore Lingua Italiano / Inglese */}
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t('Lingua dell’applicazione', 'Interface Language')}
                 </p>
                 <p className="mt-0.5 text-xs text-archive-muted">
@@ -309,7 +272,7 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => handleLanguageChange('it')}
                   className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     language === 'it'
-                      ? 'bg-amber-500 text-black shadow'
+                      ? 'mk-primary-button border shadow'
                       : 'text-archive-muted hover:text-white'
                   }`}
                 >
@@ -320,7 +283,7 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => handleLanguageChange('en')}
                   className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                     language === 'en'
-                      ? 'bg-amber-500 text-black shadow'
+                      ? 'mk-primary-button border shadow'
                       : 'text-archive-muted hover:text-white'
                   }`}
                 >
@@ -332,7 +295,7 @@ export const SettingsPage: React.FC = () => {
             {/* Toggle Ambient Glow */}
             <div className="flex items-center justify-between gap-4 border-t border-white/[0.07] pt-5">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t('Ambient Glow dinamico', 'Dynamic Ambient Glow')}
                 </p>
                 <p className="mt-0.5 text-xs text-archive-muted">
@@ -349,7 +312,7 @@ export const SettingsPage: React.FC = () => {
                 onClick={handleToggleAmbient}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition ${
                   preferences.ambientGlow
-                    ? 'border-amber-300/50 bg-amber-500'
+                    ? 'mk-filter-active border border-adaptive-strong'
                     : 'border-white/15 bg-white/10'
                 }`}
               >
@@ -364,7 +327,7 @@ export const SettingsPage: React.FC = () => {
             {/* Toggle Tipografia Serif nel Diario */}
             <div className="flex items-center justify-between gap-4 border-t border-white/[0.07] pt-5">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t(
                     'Tipografia Serif editoriale nel diario',
                     'Editorial Serif Typography in Diary'
@@ -384,7 +347,7 @@ export const SettingsPage: React.FC = () => {
                 onClick={handleToggleSerif}
                 className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border transition ${
                   preferences.serifDiaryFont
-                    ? 'border-amber-300/50 bg-amber-500'
+                    ? 'mk-filter-active border border-adaptive-strong'
                     : 'border-white/15 bg-white/10'
                 }`}
               >
@@ -401,7 +364,7 @@ export const SettingsPage: React.FC = () => {
             {/* Vista Predefinita della Libreria */}
             <div className="flex flex-col justify-between gap-4 border-t border-white/[0.07] pt-5 sm:flex-row sm:items-center">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t(
                     'Vista predefinita de “La mia libreria”',
                     'Default “My Library” view mode'
@@ -433,7 +396,7 @@ export const SettingsPage: React.FC = () => {
                   onClick={() => handleDefaultViewChange('editorial')}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
                     preferences.defaultLibraryView === 'editorial'
-                      ? 'bg-amber-500 font-semibold text-black shadow'
+                      ? 'mk-primary-button border font-semibold shadow'
                       : 'text-archive-muted hover:text-white'
                   }`}
                 >
@@ -449,18 +412,18 @@ export const SettingsPage: React.FC = () => {
         <section className="glass-panel rounded-3xl p-6 sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold text-archive-text">
                 {t('Personalizzazione tema (immagine tua)', 'Theme Personalization (your image)')}
               </h2>
               <p className="mt-0.5 text-xs text-archive-muted">
                 {t(
-                  'Carica un\'immagine dal tuo dispositivo: verrà usata come sfondo dell\'area app e i colori del tema si adatteranno automaticamente. Per ora si applica solo all\'area app.',
-                  'Upload an image from your device: it will be used as the app-area background and theme colors will adapt automatically. For now this applies to the app area only.'
+                  'Carica un\'immagine dal tuo dispositivo: i colori del tema si adatteranno automaticamente a tutta l\'interfaccia MemoryKeeper.',
+                  'Upload an image from your device: theme colors will adapt automatically across the whole MemoryKeeper interface.'
                 )}
               </p>
             </div>
-            <span className="inline-flex items-center rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-amber-200">
-              {t('Area app', 'App area')}
+            <span className="inline-flex items-center rounded-full border border-adaptive-strong bg-adaptive-surface px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-adaptive-primary">
+              {t('Tutta l\'app', 'Whole app')}
             </span>
           </div>
 
@@ -516,7 +479,7 @@ export const SettingsPage: React.FC = () => {
             <div className="space-y-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-medium text-white">
+                  <p className="text-sm font-medium text-archive-text">
                     {t('Usa immagine come tema personale', 'Use image as personal theme')}
                   </p>
                   <p className="mt-0.5 text-xs text-archive-muted">
@@ -531,7 +494,7 @@ export const SettingsPage: React.FC = () => {
                   disabled={!customTheme.imageDataUrl}
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition ${
                     customTheme.enabled && customTheme.imageDataUrl
-                      ? 'border-amber-300/50 bg-amber-500'
+                      ? 'mk-filter-active border border-adaptive-strong'
                       : 'border-white/15 bg-white/10'
                   } ${!customTheme.imageDataUrl ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                 >
@@ -545,7 +508,7 @@ export const SettingsPage: React.FC = () => {
 
               <div className="border-t border-white/[0.07] pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium text-white">{t('Intensità sfondo', 'Background intensity')}</p>
+                  <p className="text-sm font-medium text-archive-text">{t('Intensità sfondo', 'Background intensity')}</p>
                   <span className="text-xs text-archive-muted">{customTheme.intensity}%</span>
                 </div>
                 <input
@@ -554,7 +517,7 @@ export const SettingsPage: React.FC = () => {
                   max={70}
                   value={customTheme.intensity}
                   onChange={(e) => patchCustomTheme({ intensity: Number(e.target.value) })}
-                  className="mt-2 w-full accent-amber-500"
+                  className="mt-2 w-full accent-adaptive-primary"
                 />
                 <p className="mt-1 text-[11px] text-archive-muted">
                   {t('Più alto = immagine più visibile (con overlay per leggibilità).', 'Higher = more visible image (with readability overlay).')}
@@ -563,7 +526,7 @@ export const SettingsPage: React.FC = () => {
 
               <div className="border-t border-white/[0.07] pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-medium text-white">{t('Sfocatura sfondo', 'Background blur')}</p>
+                  <p className="text-sm font-medium text-archive-text">{t('Sfocatura sfondo', 'Background blur')}</p>
                   <span className="text-xs text-archive-muted">{customTheme.blurPx}px</span>
                 </div>
                 <input
@@ -572,7 +535,7 @@ export const SettingsPage: React.FC = () => {
                   max={12}
                   value={customTheme.blurPx}
                   onChange={(e) => patchCustomTheme({ blurPx: Number(e.target.value) })}
-                  className="mt-2 w-full accent-amber-500"
+                  className="mt-2 w-full accent-adaptive-primary"
                 />
               </div>
 
@@ -620,7 +583,7 @@ export const SettingsPage: React.FC = () => {
         {/* 2. SEZIONE PRIVACY */}
         <section className="glass-panel rounded-3xl p-6 sm:p-8">
           <div className="border-b border-white/10 pb-4">
-            <h2 className="text-lg font-semibold text-white">
+            <h2 className="text-lg font-semibold text-archive-text">
               {t('Privacy & Custodia Locale', 'Privacy & Local Custody')}
             </h2>
             <p className="mt-0.5 text-xs text-archive-muted">
@@ -634,7 +597,7 @@ export const SettingsPage: React.FC = () => {
           <div className="mt-6 space-y-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t(
                     'Archivio rigorosamente privato di default',
                     'Strictly private archive by default'
@@ -670,7 +633,7 @@ export const SettingsPage: React.FC = () => {
 
             <div className="flex items-center justify-between gap-4 border-t border-white/[0.07] pt-4">
               <div>
-                <p className="text-sm font-medium text-white">
+                <p className="text-sm font-medium text-archive-text">
                   {t(
                     'Nascondi contatore ore nelle anteprime rapide',
                     'Hide playtime counter on quick previews'
@@ -710,7 +673,7 @@ export const SettingsPage: React.FC = () => {
         <section className="glass-panel rounded-3xl p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
             <div>
-              <h2 className="text-lg font-semibold text-white">
+              <h2 className="text-lg font-semibold text-archive-text">
                 {t(
                   'Account esterni & Piattaforme',
                   'External Accounts & Platforms'
@@ -723,7 +686,7 @@ export const SettingsPage: React.FC = () => {
                 )}
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-adaptive-strong bg-adaptive-surface px-3 py-1 text-xs font-semibold text-adaptive-primary">
               <IconSparkle className="h-3.5 w-3.5" />
               <span>{t('Funzionalità futura', 'Future feature')}</span>
             </span>

@@ -35,15 +35,15 @@ export const LandingPage: React.FC = () => {
         <section className="relative overflow-hidden border-b border-archive-border pt-12 pb-20 lg:pt-20 lg:pb-28">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-amber-500/15 via-indigo-500/15 to-transparent blur-3xl"
+            className="pointer-events-none absolute -top-40 left-1/2 h-[540px] w-[960px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-adaptive-primary via-adaptive-primary to-transparent opacity-20 blur-3xl"
           />
 
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid items-center gap-14 lg:grid-cols-12">
               {/* Colonna Testo Hero */}
               <div className="lg:col-span-6">
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-500/10 px-3.5 py-1.5 text-xs font-medium text-amber-200">
-                  <IconSparkle className="h-3.5 w-3.5 text-amber-300" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-adaptive-strong bg-adaptive-surface px-3.5 py-1.5 text-xs font-medium text-adaptive-primary">
+                  <IconSparkle className="h-3.5 w-3.5 text-adaptive-primary" />
                   <span>
                     {t(
                       'Archivio personale della memoria del giocatore',
@@ -57,7 +57,7 @@ export const LandingPage: React.FC = () => {
                     'Non tracciare solo cosa hai finito.',
                     'Don’t just track what you finished.'
                   )}{' '}
-                  <span className="font-serif italic font-normal text-amber-300">
+                  <span className="font-serif italic font-normal text-adaptive-primary">
                     {t('Custodisci ciò che hai vissuto.', 'Preserve what you lived.')}
                   </span>
                 </h1>
@@ -69,7 +69,7 @@ export const LandingPage: React.FC = () => {
                   )}
                 </p>
 
-                <blockquote className="mt-5 border-l-2 border-amber-400/60 pl-4 font-serif text-base italic text-slate-300">
+                <blockquote className="mt-5 border-l-2 border-adaptive-strong pl-4 font-serif text-base italic text-slate-300">
                   {t(
                     '“Il diario si adatta al giocatore, non il giocatore al diario.”',
                     '“The diary adapts to the player, not the player to the diary.”'
@@ -80,7 +80,7 @@ export const LandingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleEnterApp}
-                    className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-6 py-3.5 text-sm font-semibold text-black shadow-amber-glow transition hover:brightness-110"
+                    className="mk-primary-button inline-flex items-center gap-2.5 rounded-xl border px-6 py-3.5 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
                   >
                     <span>
                       {t('Apri l’Archivio Dimostrativo', 'Open Demo Archive')}
@@ -137,7 +137,7 @@ export const LandingPage: React.FC = () => {
                 <div className="relative mx-auto max-w-lg lg:max-w-none">
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-6 rounded-3xl bg-gradient-to-br from-amber-500/25 via-indigo-500/15 to-transparent blur-2xl"
+                    className="pointer-events-none absolute inset-6 rounded-3xl bg-gradient-to-br from-adaptive-primary via-adaptive-primary to-transparent opacity-20 blur-2xl"
                   />
 
                   {/* Livello 1: Poster Principale */}
@@ -168,7 +168,7 @@ export const LandingPage: React.FC = () => {
                     className="glass-panel-memory relative z-20 -mt-72 sm:-mt-80 w-[86%] sm:w-[78%] rounded-2xl p-4 sm:p-5 shadow-2xl"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-400/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-adaptive-surface px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-adaptive-primary">
                         <IconCompass className="h-3.5 w-3.5" />
                         {t('Riprendi da qui', 'Resume from here')}
                       </span>
@@ -176,13 +176,13 @@ export const LandingPage: React.FC = () => {
                         {t('Grazia: Sala di preghiera', 'Grace: Prayer Room')}
                       </time>
                     </div>
-                    <p className="mt-3 font-serif text-sm sm:text-base italic leading-relaxed text-amber-50/95">
+                    <p className="mt-3 font-serif text-sm sm:text-base italic leading-relaxed text-adaptive-primary">
                       {t(
                         '“Ho trovato Millicent vicino al canale putrescente a Elphael: devo sconfiggere lo Spirito d’Albero Ulcerato sull’isolotto prima di toccare il segno dorato.”',
                         '“Found Millicent near the rot drainage channel in Elphael: I need to defeat the Ulcerated Tree Spirit on the island before touching the golden summon sign.”'
                       )}
                     </p>
-                    <div className="mt-3 flex items-center justify-between border-t border-amber-300/15 pt-2.5 text-[11px] text-amber-200/80">
+                    <div className="mt-3 flex items-center justify-between border-t border-adaptive-hairline pt-2.5 text-[11px] text-adaptive-primary">
                       <span>
                         {t(
                           'Run #1 — Confessore (Liv. 118)',
@@ -251,7 +251,7 @@ export const LandingPage: React.FC = () => {
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-adaptive-primary">
                 {t(
                   '01 • Il problema della memoria interrotta',
                   '01 • The interrupted memory problem'
@@ -291,7 +291,7 @@ export const LandingPage: React.FC = () => {
               </article>
 
               <article className="glass-panel rounded-2xl p-6 transition hover:border-white/20">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/25 bg-amber-500/10 text-xs font-bold text-amber-300">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-adaptive-hairline bg-adaptive-surface text-xs font-bold text-adaptive-primary">
                   02
                 </span>
                 <h3 className="mt-5 text-lg font-semibold text-white">
@@ -353,7 +353,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleEnterApp}
-                className="inline-flex items-center gap-2 self-start rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-sm font-medium text-amber-200 transition hover:bg-amber-500/20"
+                className="inline-flex items-center gap-2 self-start rounded-xl border border-adaptive-strong bg-adaptive-surface px-4 py-2.5 text-sm font-medium text-adaptive-primary transition hover:brightness-110"
               >
                 <span>
                   {t('Prova tutte le viste dal vivo', 'Try all views live')}
@@ -364,9 +364,9 @@ export const LandingPage: React.FC = () => {
 
             <div className="mt-12 grid gap-6 lg:grid-cols-12">
               {/* Card 1: Dove mi ero fermato */}
-              <div className="glass-panel-memory rounded-2xl p-6 sm:p-8 lg:col-span-7 flex flex-col justify-between">
+              <div className="mk-bookmark-card glass-panel-memory rounded-2xl p-6 sm:p-8 lg:col-span-7 flex flex-col justify-between">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-lg bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300">
+                  <div className="inline-flex items-center gap-2 rounded-lg bg-adaptive-surface px-3 py-1 text-xs font-semibold text-adaptive-primary">
                     <IconCompass className="h-4 w-4" />
                     <span>
                       {t(
@@ -389,8 +389,8 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="mt-6 rounded-xl border border-amber-300/20 bg-black/40 p-4">
-                  <div className="flex items-center justify-between text-xs text-amber-200/80">
+                <div className="mt-6 rounded-xl border border-adaptive-hairline bg-black/40 p-4">
+                  <div className="flex items-center justify-between text-xs text-adaptive-primary">
                     <span>
                       {t(
                         'Hollow Knight • Esplorazione 112%',
@@ -429,7 +429,7 @@ export const LandingPage: React.FC = () => {
                 </div>
 
                 <div className="mt-6 space-y-2.5">
-                  <div className="flex items-center justify-between rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-xs">
+                  <div className="flex items-center justify-between rounded-xl border border-adaptive-strong bg-adaptive-surface px-4 py-3 text-xs">
                     <div>
                       <p className="font-semibold text-white">
                         {t(
@@ -437,14 +437,14 @@ export const LandingPage: React.FC = () => {
                           'Run #1 — Confessor (Faith / Greatsword)'
                         )}
                       </p>
-                      <p className="text-amber-200/80">
+                      <p className="text-adaptive-primary">
                         {t(
                           '94 ore • 4 ricordi nel diario',
                           '94 hours • 4 diary memories'
                         )}
                       </p>
                     </div>
-                    <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                    <span className="rounded-full bg-adaptive-surface px-2.5 py-0.5 text-[10px] font-semibold text-adaptive-primary">
                       {t('Attiva', 'Active')}
                     </span>
                   </div>
@@ -475,7 +475,7 @@ export const LandingPage: React.FC = () => {
                 <div className="grid items-center gap-8 lg:grid-cols-12">
                   <div className="lg:col-span-5">
                     <div className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-1 text-xs font-semibold text-slate-200">
-                      <IconBookmark className="h-4 w-4 text-amber-300" />
+                      <IconBookmark className="h-4 w-4 text-adaptive-primary" />
                       <span>
                         {t(
                           'Modalità Poster 2:3 & Vista Editoriale',
@@ -535,11 +535,11 @@ export const LandingPage: React.FC = () => {
         {/* SEZIONE 3: SEZIONE NARRATIVA DEDICATA AL DIARIO LIBERO */}
         <section id="filosofia" className="py-20 lg:py-28">
           <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/35 bg-amber-500/10 text-amber-300">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-adaptive-strong bg-adaptive-surface text-adaptive-primary">
               <IconFeather className="h-6 w-6" />
             </span>
 
-            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.22em] text-amber-300">
+            <p className="mt-5 text-xs font-semibold uppercase tracking-[0.22em] text-adaptive-primary">
               {t('03 • Filosofia del Diario Libero', '03 • Freeform Diary Philosophy')}
             </p>
 
@@ -561,7 +561,7 @@ export const LandingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleEnterApp}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-7 py-3.5 text-sm font-semibold text-black shadow-amber-glow transition hover:bg-amber-400"
+                className="mk-primary-button inline-flex items-center gap-2 rounded-xl border px-7 py-3.5 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
               >
                 <span>
                   {t('Esplora la Libreria Dimostrativa', 'Explore Demo Library')}

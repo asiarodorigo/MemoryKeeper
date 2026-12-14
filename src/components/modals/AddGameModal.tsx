@@ -106,7 +106,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
       >
         <header className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-amber-300">
+            <p className="text-xs font-semibold uppercase tracking-widest text-adaptive-primary">
               {t('Nuovo Mondo in Archivio', 'New World in Archive')}
             </p>
             <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">
@@ -129,7 +129,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
         {/* Suggerimenti Rapidi */}
         <div className="mt-5">
           <div className="flex items-center gap-1.5 text-xs font-medium text-archive-muted">
-            <IconSparkle className="h-3.5 w-3.5 text-amber-300" />
+            <IconSparkle className="h-3.5 w-3.5 text-adaptive-primary" />
             <span>
               {t(
                 'Scelta rapida da titoli consigliati (precompila i campi):',
@@ -145,7 +145,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                 onClick={() => applyTemplate(tpl)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
                   title === tpl.title
-                    ? 'border-amber-400/60 bg-amber-500/20 text-amber-100'
+                    ? 'mk-filter-active border border-adaptive-strong'
                     : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:bg-white/[0.08]'
                 }`}
               >
@@ -170,7 +170,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                   'Es. Alan Wake 2, Outer Wilds, Bloodborne...',
                   'e.g. Alan Wake 2, Outer Wilds, Bloodborne...'
                 )}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -183,7 +183,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                 value={developer}
                 onChange={(e) => setDeveloper(e.target.value)}
                 placeholder="Remedy Entertainment"
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -197,7 +197,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                   value={platform}
                   onChange={(e) => setPlatform(e.target.value)}
                   placeholder="PC / PS5 / Switch"
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
               <div>
@@ -210,7 +210,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                   max={2030}
                   value={releaseYear}
                   onChange={(e) => setReleaseYear(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
             </div>
@@ -232,7 +232,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                     onClick={() => setStatus(st)}
                     className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                       selected
-                        ? 'border-amber-400/60 bg-amber-500/20 text-white shadow-amber-glow'
+                        ? 'mk-filter-active border border-adaptive-strong shadow-[0_0_32px_-6px_var(--accent-primary)]'
                         : 'border-white/10 bg-white/[0.03] text-archive-muted hover:border-white/25 hover:text-white'
                     }`}
                   >
@@ -260,7 +260,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                   'Es. Prima Run — Difficoltà Normale',
                   'e.g. First Run — Normal Difficulty'
                 )}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -277,7 +277,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                     title={preset.label}
                     className={`h-7 w-7 rounded-full border transition ${
                       dominantColor === preset.hex
-                        ? 'scale-110 border-white ring-2 ring-amber-300/60'
+                        ? 'scale-110 border-white ring-2 ring-adaptive-strong'
                         : 'border-white/20 opacity-75 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: preset.hex }}
@@ -302,7 +302,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
                 'Es. Appena arrivato a Bright Falls, devo esaminare la scena del crimine...',
                 'e.g. Just arrived in Bright Falls, need to inspect the crime scene...'
               )}
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-serif text-sm text-white placeholder:font-sans placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 font-serif text-sm text-white placeholder:font-sans placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
             />
           </div>
 
@@ -318,7 +318,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
               value={customCoverUrl}
               onChange={(e) => setCustomCoverUrl(e.target.value)}
               placeholder="https://..."
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
             />
           </div>
 
@@ -332,7 +332,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-2.5 text-xs font-semibold text-black shadow-amber-glow transition hover:brightness-110 sm:text-sm"
+              className="mk-primary-button inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-xs font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110 sm:text-sm"
             >
               <IconPlus className="h-4 w-4" />
               <span>{t('Aggiungi alla Libreria', 'Add to Library')}</span>

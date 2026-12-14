@@ -91,7 +91,7 @@ export const DiaryPage: React.FC = () => {
             <article
               key={entry.id}
               onClick={() => navigate({ page: 'game-detail', gameId: game.id })}
-              className="cursor-pointer rounded-2xl border border-archive-border bg-archive-surface p-5 transition hover:-translate-y-0.5"
+              className="mk-note-card cursor-pointer rounded-2xl border border-archive-border bg-archive-surface p-5 transition hover:-translate-y-0.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-archive-muted">
                 <span className="font-medium text-archive-text">{game.title}</span>

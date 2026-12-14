@@ -26,8 +26,8 @@ const ACTIVITY_TYPE_STYLES: Record<
   }
 > = {
   session: {
-    badgeClass: 'border-amber-400/35 bg-amber-500/15 text-amber-200',
-    borderClass: 'border-l-4 border-l-amber-400/70',
+    badgeClass: 'border-adaptive-strong bg-adaptive-surface text-adaptive-primary',
+    borderClass: 'border-l-4 border-l-adaptive-strong',
     icon: IconCompass,
   },
   event: {
@@ -107,7 +107,7 @@ export const ActivityPage: React.FC = () => {
                   onClick={() => setFilter(opt.id)}
                   className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
                     active
-                      ? 'border-amber-400/50 bg-amber-500/15 text-amber-100 shadow-amber-glow'
+                      ? 'mk-filter-active border border-adaptive-strong shadow-[0_0_32px_-6px_var(--accent-primary)]'
                       : 'border-white/10 bg-white/[0.03] text-archive-muted hover:border-white/25 hover:text-white'
                   }`}
                 >
@@ -182,7 +182,7 @@ export const ActivityPage: React.FC = () => {
                           <span>{typeLabel}</span>
                         </span>
 
-                        <span className="text-xs font-semibold text-white group-hover:text-amber-200">
+                        <span className="text-xs font-semibold text-white group-hover:text-adaptive-primary">
                           {item.gameTitle}
                         </span>
 
@@ -223,14 +223,14 @@ export const ActivityPage: React.FC = () => {
                           </span>
                         )}
                         {item.durationMinutes && (
-                          <span className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-amber-200">
+                          <span className="rounded bg-white/5 px-2 py-0.5 text-[11px] text-adaptive-primary">
                             {t('Durata sessione:', 'Session duration:')}{' '}
                             {item.durationMinutes} min
                           </span>
                         )}
                       </div>
 
-                      <span className="inline-flex items-center gap-1 font-medium text-amber-300/90 group-hover:translate-x-0.5 transition">
+                      <span className="inline-flex items-center gap-1 font-medium text-adaptive-primary group-hover:translate-x-0.5 transition">
                         <span>
                           {t('Vai alla scheda del gioco', 'Go to game card')}
                         </span>

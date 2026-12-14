@@ -51,10 +51,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         <div className="glass-panel relative overflow-hidden rounded-3xl p-7 sm:p-9 shadow-glass">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-amber-500/15 blur-3xl"
+            className="pointer-events-none absolute -top-24 -right-24 h-48 w-48 rounded-full bg-adaptive-surface blur-3xl"
           />
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-200">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-adaptive-strong bg-adaptive-surface px-3 py-1 text-[11px] font-medium text-adaptive-primary">
             <IconSparkle className="h-3.5 w-3.5" />
             <span>
               {t('Accesso Dimostrativo Istantaneo', 'Instant Demo Access')}
@@ -93,7 +93,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Valerio Moretti"
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
                 />
               </div>
             )}
@@ -111,7 +111,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="valerio.moretti@memorykeeper.local"
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-archive-subtle focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
@@ -127,13 +127,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
-              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-5 py-3 text-sm font-semibold text-black shadow-amber-glow transition hover:brightness-110"
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl mk-primary-button border px-5 py-3 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
             >
               <span>
                 {mode === 'login'
@@ -164,7 +164,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'register' })}
-                  className="font-semibold text-amber-300 hover:underline"
+                  className="font-semibold text-adaptive-primary hover:underline"
                 >
                   {t('Registrati qui', 'Sign up here')}
                 </button>
@@ -175,7 +175,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 <button
                   type="button"
                   onClick={() => navigate({ page: 'login' })}
-                  className="font-semibold text-amber-300 hover:underline"
+                  className="font-semibold text-adaptive-primary hover:underline"
                 >
                   {t('Accedi qui', 'Sign in here')}
                 </button>

@@ -122,7 +122,7 @@ export const LibraryPage: React.FC = () => {
                 onClick={() => setViewMode('poster')}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   viewMode === 'poster'
-                    ? 'bg-archive-surface text-archive-text shadow-sm'
+                    ? 'mk-filter-active shadow-sm'
                     : 'text-archive-muted hover:text-archive-text'
                 }`}
                 title={t('Modalità Poster (Griglia 2:3)', 'Poster Mode (2:3 Grid)')}
@@ -135,7 +135,7 @@ export const LibraryPage: React.FC = () => {
                 onClick={() => setViewMode('editorial')}
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition ${
                   viewMode === 'editorial'
-                    ? 'bg-archive-surface text-archive-text shadow-sm'
+                    ? 'mk-filter-active shadow-sm'
                     : 'text-archive-muted hover:text-archive-text'
                 }`}
                 title={t("Vista Editoriale (Con anteprima 'Dove mi ero fermato')", "Editorial View (With 'Where I left off' preview)")}
@@ -148,7 +148,7 @@ export const LibraryPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full border border-archive-border bg-archive-elevated px-4 py-2 text-xs font-medium text-archive-text transition hover:bg-archive-surface"
+              className="mk-primary-button inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition hover:brightness-110"
             >
               <IconPlus className="h-4 w-4" />
               <span>{t('Aggiungi gioco', 'Add game')}</span>
@@ -173,7 +173,7 @@ export const LibraryPage: React.FC = () => {
                   onClick={() => setStatusFilter(tab.id)}
                   className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                     active
-                      ? 'border-archive-border bg-archive-elevated text-archive-text'
+                      ? 'mk-filter-active border-adaptive-strong'
                       : 'border-transparent text-archive-muted hover:bg-archive-elevated/60 hover:text-archive-text'
                   }`}
                 >
@@ -292,7 +292,7 @@ export const LibraryPage: React.FC = () => {
                   onMouseEnter={() => setHoveredGame(game)}
                   onMouseLeave={() => setHoveredGame(null)}
                   onClick={() => navigate({ page: 'game-detail', gameId: game.id })}
-                  className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-archive-surface p-4 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:p-5"
+                  className="mk-surface group flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-archive-surface p-4 transition-all duration-300 hover:-translate-y-1 sm:flex-row sm:p-5"
                   style={{
                     borderColor: isHovered ? `${game.dominantColor}88` : 'var(--border-glass)',
                   }}
@@ -330,21 +330,12 @@ export const LibraryPage: React.FC = () => {
                       )}
 
                       {activePt && (
-                        <div
-                          className="mt-3.5 rounded-xl border bg-archive-bg p-3.5"
-                          style={{
-                            borderColor: `${game.dominantColor}45`,
-                            backgroundColor: `${game.dominantColor}12`,
-                          }}
-                        >
-                          <div
-                            className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest"
-                            style={{ color: game.dominantColor }}
-                          >
+                        <div className="mk-bookmark-card mt-3.5 rounded-xl border p-3.5">
+                          <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest">
                             <IconCompass className="h-3.5 w-3.5" />
                             <span>{t('Dove mi ero fermato', 'Where I left off')}</span>
                           </div>
-                          <p className={`mt-1.5 line-clamp-3 text-sm text-archive-text ${preferences.serifDiaryFont ? 'diary-prose italic' : 'diary-prose-sans'}`}>
+                          <p className={`mt-1.5 line-clamp-3 text-sm ${preferences.serifDiaryFont ? 'diary-prose italic' : 'diary-prose-sans'}`}>
                             “{activePt.whereILeftOff}”
                           </p>
                         </div>
@@ -379,10 +370,7 @@ export const LibraryPage: React.FC = () => {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <article
-            className="rounded-2xl"
-            style={{ backgroundColor: 'var(--bg-diary-a)', padding: '20px' }}
-          >
+          <article className="mk-note-card rounded-2xl border p-5">
             <div className="mb-3 text-archive-muted">
               <IconNote className="h-5 w-5" />
             </div>
@@ -397,17 +385,14 @@ export const LibraryPage: React.FC = () => {
             </p>
           </article>
 
-          <article
-            className="rounded-2xl"
-            style={{ backgroundColor: 'var(--bg-diary-b)', padding: '20px' }}
-          >
-            <div className="mb-3 text-archive-muted">
+          <article className="mk-bookmark-card rounded-2xl border p-5">
+            <div className="mb-3">
               <IconBookmark className="h-5 w-5" />
             </div>
-            <h3 className="font-semibold text-archive-text">
+            <h3 className="font-semibold">
               {t('Da ricordare', 'To remember')}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-archive-muted">
+            <p className="mt-2 text-sm leading-relaxed opacity-90">
               {t(
                 'Quel personaggio aveva qualcosa da raccontare...',
                 'That character had something to say...'

@@ -303,7 +303,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       <div className="relative flex-1 min-w-0 flex flex-col">
         <div className="mk-main-tint relative z-10 flex flex-1 flex-col min-w-0">
           <main className="flex-1 min-w-0">{children}</main>
-          <footer className="w-full border-t border-archive-border bg-archive-surface/90 backdrop-blur-sm py-5 text-center text-sm text-archive-muted">
+          <footer className="mk-sidebar w-full border-t border-archive-border bg-archive-surface/90 backdrop-blur-sm py-5 text-center text-sm text-archive-muted">
             {t('MemoryKeeper — Un posto per i tuoi ricordi.', 'MemoryKeeper — Un posto per i tuoi ricordi.')}
           </footer>
         </div>
@@ -315,7 +315,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
 const Avatar: React.FC<{ name: string; accent: string }> = ({ name, accent }) => (
   <span
     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
-    style={{ backgroundColor: accent || '#b08d4f' }}
+    style={{ backgroundColor: accent || 'var(--accent-primary)' }}
   >
     {name.charAt(0).toUpperCase()}
   </span>

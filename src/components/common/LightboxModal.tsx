@@ -46,7 +46,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({ item, onClose }) =
       >
         <header className="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
           <div>
-            <p className="text-xs uppercase tracking-widest text-amber-300/90">
+            <p className="text-xs uppercase tracking-widest text-adaptive-primary">
               {item.gameTitle} • {t('Ricordo Visivo', 'Visual Memory')}
             </p>
             <h3 className="text-base font-semibold text-white">{item.title}</h3>

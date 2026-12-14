@@ -15,8 +15,8 @@ export const GAME_STATUS_META: Record<
   in_progress: {
     label: 'In corso',
     labelEn: 'In Progress',
-    dotClass: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]',
-    badgeClass: 'bg-amber-500/15 text-amber-200 border-amber-400/30',
+    dotClass: 'bg-adaptive-primary shadow-[0_0_8px_var(--accent-primary)]',
+    badgeClass: 'bg-adaptive-surface text-adaptive-primary border-adaptive-strong',
   },
   completed: {
     label: 'Completato',
