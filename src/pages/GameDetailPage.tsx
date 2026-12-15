@@ -397,11 +397,16 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                 onChange={(e) =>
                   updateGameStatus(game.id, e.target.value as GameStatus)
                 }
-                style={{ borderColor: hexToRgba(dominant, 0.45) }}
-                className="rounded-xl border bg-archive-elevated/90 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md focus:outline-none"
+                style={{
+                  backgroundColor: 'rgba(9, 9, 12, 0.78)',
+                  borderColor: 'var(--border-strong)',
+                  color: '#f5f1e8',
+                  colorScheme: 'dark',
+                }}
+                className="rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md focus:outline-none"
               >
                 {statuses.map((st) => (
-                  <option key={st} value={st} className="bg-archive-elevated text-white">
+                  <option key={st} value={st}>
                     {STATUS_LABELS_I18N[st][language]}
                   </option>
                 ))}
@@ -984,7 +989,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                                   e.target.value as ScreenshotSceneId
                                 )
                               }
-                              className="mt-1 w-full rounded-xl border border-white/15 bg-archive-elevated px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
+                              className="mt-1 w-full rounded-xl border px-3 py-2 text-xs focus:border-adaptive-primary focus:outline-none"
                             >
                               {presetScenes.map((sc) => (
                                 <option key={sc.id} value={sc.id}>

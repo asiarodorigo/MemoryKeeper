@@ -31,6 +31,7 @@ import {
   applyAdaptiveThemeFromImage,
   clearAdaptiveTheme,
   shouldApplyAdaptiveResult,
+  syncNativeSelectTheme,
 } from '../utils/adaptiveTheme';
 
 interface MemoryKeeperContextValue {
@@ -376,6 +377,7 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     const syncAdaptiveTheme = async () => {
       if (!active || !customTheme.imageDataUrl) {
         clearAdaptiveTheme();
+        syncNativeSelectTheme(theme);
         return;
       }
 
@@ -384,9 +386,11 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (!tokens) {
         clearAdaptiveTheme();
+        syncNativeSelectTheme(theme);
         return;
       }
 
+      syncNativeSelectTheme(theme, tokens.dominantRgb);
       document.documentElement.dataset.adaptiveTheme = customTheme.applyToWholeApp
         ? 'all'
         : 'app';
@@ -411,6 +415,7 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     db.preferences.customTheme.applyToWholeApp,
     db.preferences.customTheme.intensity,
     db.preferences.customTheme.blurPx,
+    theme,
   ]);
 
   useEffect(() => {

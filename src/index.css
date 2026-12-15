@@ -5,8 +5,11 @@
 /* Token dell'Adaptive Theme Engine: fallback ai temi Pergamena/Dark.
    Il motore li sovrascrive inline su documentElement quando è attiva un'immagine. */
 :root {
+  color-scheme: light;
   --accent-primary: var(--accent-memory);
   --accent-primary-fg: #ffffff;
+  --native-option-bg: #f9f7f1;
+  --native-option-fg: #2c2825;
   --surface-base: var(--bg-surface);
   --card-base: var(--bg-card);
   --bg-sidebar: transparent;
@@ -58,6 +61,7 @@
 }
 
 :root[data-theme='dark'] {
+  color-scheme: dark;
   /* Palette pergamena scura (dark) */
   --bg-primary: #1a1814;
   --bg-surface: #211e19;
@@ -85,6 +89,8 @@
   --text-primary: #f3efe6;
   --text-secondary: #b7b0a3;
   --text-muted: #8a8377;
+  --native-option-bg: #1e1b18;
+  --native-option-fg: #f5efe6;
 }
 
 * {
@@ -98,6 +104,29 @@ body {
   font-family: var(--font-sans);
   overflow-x: hidden;
   scroll-behavior: smooth;
+}
+
+select {
+  color-scheme: inherit;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+select option {
+  background-color: var(--native-option-bg);
+  color: var(--native-option-fg);
+}
+
+.force-dark-context select {
+  color-scheme: dark;
+  background-color: rgba(9, 9, 12, 0.78);
+  color: #f5f1e8;
+}
+
+.force-dark-context select option {
+  background-color: #1e1b18;
+  color: #f5efe6;
 }
 
 /* Effetto carta pergamena in modalità Light */

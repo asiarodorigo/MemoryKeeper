@@ -1,3 +1,5 @@
+import { AppTheme } from '../types/domain';
+
 export type Rgb = readonly [number, number, number];
 
 export interface AdaptiveThemeTokens {
@@ -183,4 +185,28 @@ export function clearAdaptiveTheme(): void {
 
 export function shouldApplyAdaptiveResult(cancelled: boolean): boolean {
   return !cancelled;
+}
+
+/**
+ * Allinea lo schema colore delle `<select>` native (e delle loro `<option>`)
+ * al tema attivo: i menu a tendina nativi vengono disegnati dal sistema
+ * operativo e non ereditano il CSS della pagina.
+ */
+export function syncNativeSelectTheme(
+  theme: AppTheme,
+  adaptiveRgb?: Rgb
+): void {
+  const isDark = adaptiveRgb
+    ? relativeLuminance(adaptiveRgb) < 0.45
+    : theme === 'dark';
+  const root = document.documentElement;
+  root.style.colorScheme = isDark ? 'dark' : 'light';
+  root.style.setProperty(
+    '--native-option-bg',
+    isDark ? '#1e1b18' : '#f9f7f1'
+  );
+  root.style.setProperty(
+    '--native-option-fg',
+    isDark ? '#f5efe6' : '#2c2825'
+  );
 }

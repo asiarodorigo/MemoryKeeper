@@ -254,7 +254,7 @@ Classi semantiche disponibili: `mk-sidebar`, `mk-main-tint`, `mk-surface`, `mk-n
 
 ## Test
 
-Suite **Vitest** (16 test in 4 file) a copertura del motore di tema adattivo e dei commenti community:
+Suite **Vitest** (19 test in 4 file) a copertura del motore di tema adattivo e dei commenti community:
 
 ```bash
 npm test
@@ -262,7 +262,7 @@ npm test
 
 | File | Copertura |
 | --- | --- |
-| `src/utils/adaptiveTheme.test.ts` | Estrazione del colore dominante, esclusione di bianco/nero/grigi, luminanza, scelta del foreground, generazione dei token, applicazione/rimozione sul DOM |
+| `src/utils/adaptiveTheme.test.ts` | Estrazione del colore dominante, esclusione di bianco/nero/grigi, luminanza, scelta del foreground, generazione dei token, applicazione/rimozione sul DOM, allineamento dello schema delle `<select>` native |
 | `src/utils/adaptiveTheme.lifecycle.test.ts` | Contratto di cancellazione dei risultati asincroni superati |
 | `src/utils/adaptiveTheme.source.test.ts` | Presenza dell'override per-titolo e dei contratti CSS/JSX del tema adattivo |
 | `src/utils/communityComments.test.ts` | Dati demo, traduzioni IT/EN, backfill e persistenza dei commenti |

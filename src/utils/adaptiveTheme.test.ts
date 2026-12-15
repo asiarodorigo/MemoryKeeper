@@ -6,6 +6,7 @@ import {
   computeForeground,
   extractDominantRgb,
   relativeLuminance,
+  syncNativeSelectTheme,
 } from './adaptiveTheme';
 
 function pixels(colors: [number, number, number, number][]): Uint8ClampedArray {
@@ -174,5 +175,45 @@ describe('clearAdaptiveTheme', () => {
 
     expect(removeProperty).toHaveBeenCalledTimes(11);
     expect(dataset.adaptiveTheme).toBeUndefined();
+  });
+});
+
+describe('syncNativeSelectTheme', () => {
+  function stubRoot() {
+    const setProperty = vi.fn();
+    const style = { setProperty, colorScheme: '' } as unknown as CSSStyleDeclaration;
+    vi.stubGlobal('document', { documentElement: { style } });
+    return { style, setProperty };
+  }
+
+  it('usa lo schema chiaro nel tema light', () => {
+    const { style, setProperty } = stubRoot();
+
+    syncNativeSelectTheme('light');
+
+    expect(style.colorScheme).toBe('light');
+    expect(setProperty).toHaveBeenCalledWith('--native-option-bg', '#f9f7f1');
+    expect(setProperty).toHaveBeenCalledWith('--native-option-fg', '#2c2825');
+  });
+
+  it('usa lo schema scuro nel tema dark', () => {
+    const { style, setProperty } = stubRoot();
+
+    syncNativeSelectTheme('dark');
+
+    expect(style.colorScheme).toBe('dark');
+    expect(setProperty).toHaveBeenCalledWith('--native-option-bg', '#1e1b18');
+    expect(setProperty).toHaveBeenCalledWith('--native-option-fg', '#f5efe6');
+  });
+
+  it('deriva lo schema dal colore dominante dell’immagine', () => {
+    const dark = stubRoot();
+    syncNativeSelectTheme('light', [20, 20, 20]);
+    expect(dark.style.colorScheme).toBe('dark');
+
+    vi.unstubAllGlobals();
+    const light = stubRoot();
+    syncNativeSelectTheme('dark', [240, 240, 240]);
+    expect(light.style.colorScheme).toBe('light');
   });
 });
