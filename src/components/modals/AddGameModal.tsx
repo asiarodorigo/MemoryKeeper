@@ -17,7 +17,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   onClose,
   onGameCreated,
 }) => {
-  const { addGame, language, t } = useMemoryKeeper();
+  const { addGame, language, apiError, clearApiError, t } = useMemoryKeeper();
 
   const [title, setTitle] = useState('');
   const [developer, setDeveloper] = useState('');
@@ -29,6 +29,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
   const [customCoverUrl, setCustomCoverUrl] = useState('');
   const [initialPlaythroughName, setInitialPlaythroughName] = useState('Prima Partita');
   const [whereILeftOff, setWhereILeftOff] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
@@ -47,32 +48,38 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
     setDominantColor(tpl.dominantColor);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+    clearApiError();
+    setIsSubmitting(true);
 
     const genres = genresText
       .split(',')
       .map((g) => g.trim())
       .filter(Boolean);
 
-    const created = addGame({
-      title,
-      developer: developer || t('Studio Indipendente', 'Independent Studio'),
-      releaseYear: Number(releaseYear) || 2024,
-      genres: genres.length > 0 ? genres : [t('Avventura', 'Adventure')],
-      platform,
-      status,
-      dominantColor,
-      secondaryColor: '#7c6af2',
-      customCoverUrl: customCoverUrl.trim() || undefined,
-      initialPlaythroughName,
-      whereILeftOff,
-    });
+    try {
+      const created = await addGame({
+        title,
+        developer: developer || t('Studio Indipendente', 'Independent Studio'),
+        releaseYear: Number(releaseYear) || 2024,
+        genres: genres.length > 0 ? genres : [t('Avventura', 'Adventure')],
+        platform,
+        status,
+        dominantColor,
+        secondaryColor: '#7c6af2',
+        customCoverUrl: customCoverUrl.trim() || undefined,
+        initialPlaythroughName,
+        whereILeftOff,
+      });
 
-    onClose();
-    if (onGameCreated) {
-      onGameCreated(created.id);
+      if (created) {
+        onClose();
+        onGameCreated?.(created.id);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -155,7 +162,12 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+        <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-5">
+          {apiError && (
+            <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200">
+              {apiError}
+            </p>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-slate-300">
@@ -332,6 +344,7 @@ export const AddGameModal: React.FC<AddGameModalProps> = ({
             </button>
             <button
               type="submit"
+              disabled={isSubmitting}
               className="mk-primary-button inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-xs font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110 sm:text-sm"
             >
               <IconPlus className="h-4 w-4" />

@@ -90,9 +90,14 @@ export const SettingsPage: React.FC = () => {
     t,
     updatePreferences,
     resetDemoData,
+    importLocalArchive,
+    authMode,
   } = useMemoryKeeper();
   const [resetConfirmedToast, setResetConfirmedToast] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [confirmingImport, setConfirmingImport] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importResult, setImportResult] = useState<string | null>(null);
 
   const handleToggleAmbient = () => {
     updatePreferences({ ambientGlow: !preferences.ambientGlow });
@@ -174,6 +179,34 @@ export const SettingsPage: React.FC = () => {
     setConfirmingReset(false);
     setResetConfirmedToast(true);
     setTimeout(() => setResetConfirmedToast(false), 3200);
+  };
+
+  const handleImportLocalArchive = async () => {
+    setIsImporting(true);
+    setImportResult(null);
+    const result = await importLocalArchive();
+    if (result) {
+      if (!result.imported) {
+        setImportResult(
+          t(
+            'Questo archivio locale è già stato importato.',
+            'This local archive has already been imported.',
+          ),
+        );
+      } else {
+        const games = Number(result.summary.games ?? 0);
+        const playthroughs = Number(result.summary.playthroughs ?? 0);
+        const entries = Number(result.summary.diaryEntries ?? 0);
+        setImportResult(
+          t(
+            `Importazione completata: ${games} giochi, ${playthroughs} partite e ${entries} note.`,
+            `Import complete: ${games} games, ${playthroughs} playthroughs, and ${entries} notes.`,
+          ),
+        );
+      }
+    }
+    setConfirmingImport(false);
+    setIsImporting(false);
   };
 
   const futureExternalAccounts = [
@@ -735,8 +768,60 @@ export const SettingsPage: React.FC = () => {
           </div>
         </section>
 
+        {authMode === 'api' && (
+          <section className="glass-panel rounded-3xl p-6 sm:p-8">
+            <h2 className="text-lg font-semibold text-archive-text">
+              {t('Importa i dati salvati in questo browser', 'Import data saved in this browser')}
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-archive-muted">
+              {t(
+                'Copia giochi, partite e note locali nel tuo account. I dati originali resteranno in questo browser. L’operazione è consentita una sola volta per account; immagini e collegamenti agli screenshot non vengono trasferiti.',
+                'Copy local games, playthroughs, and notes to your account. The original data stays in this browser. This can only be done once per account; screenshots and screenshot links are not transferred.',
+              )}
+            </p>
+            {importResult && (
+              <p role="status" className="mt-4 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-sm text-emerald-200">
+                {importResult}
+              </p>
+            )}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {!confirmingImport ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmingImport(true)}
+                  disabled={isImporting}
+                  className="rounded-xl border border-adaptive-strong bg-adaptive-surface px-4 py-2.5 text-xs font-semibold text-adaptive-primary transition hover:brightness-110 disabled:opacity-60"
+                >
+                  {t('Importa archivio locale', 'Import local archive')}
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingImport(false)}
+                    disabled={isImporting}
+                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs text-slate-300 hover:text-white"
+                  >
+                    {t('Annulla', 'Cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleImportLocalArchive()}
+                    disabled={isImporting}
+                    className="rounded-xl bg-adaptive-primary px-4 py-2 text-xs font-semibold text-white disabled:opacity-60"
+                  >
+                    {isImporting
+                      ? t('Importazione…', 'Importing…')
+                      : t('Conferma importazione', 'Confirm import')}
+                  </button>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+
         {/* 4. RIPRISTINO DATI DIMOSTRATIVI */}
-        <section className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.05] p-6 sm:p-8">
+        {authMode === 'demo' && <section className="rounded-3xl border border-rose-500/25 bg-rose-500/[0.05] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h2 className="text-base font-semibold text-white">
@@ -791,7 +876,7 @@ export const SettingsPage: React.FC = () => {
               </div>
             )}
           </div>
-        </section>
+        </section>}
       </div>
     </div>
   );

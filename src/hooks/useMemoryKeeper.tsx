@@ -9,6 +9,25 @@ import {
 } from '../i18n/translations';
 import { authService } from '../services/authService';
 import {
+  addCommentApi,
+  addDiaryEntryApi,
+  addGameToApi,
+  createPlaythroughApi,
+  deleteDiaryEntryApi,
+  getApiSession,
+  importLocalArchive as importLocalArchiveApi,
+  loadApiArchive,
+  loginWithApi,
+  logoutFromApi,
+  registerWithApi,
+  selectPlaythroughApi,
+  toAuthSession,
+  updateDiaryEntryApi,
+  updateGameStatusApi,
+  updatePlaythroughApi,
+  updateProfileApi,
+} from '../services/apiRepository';
+import {
   AddDiaryEntryInput,
   AddGameInput,
   AddCommunityCommentInput,
@@ -50,8 +69,10 @@ interface MemoryKeeperContextValue {
   navigate: (nextRoute: AppRoute) => void;
   loginDemo: (email?: string, displayName?: string) => void;
   registerDemo: (displayName: string, email: string) => void;
+  login: (email: string, password: string) => Promise<void>;
+  register: (displayName: string, email: string, password: string) => Promise<void>;
   logout: () => void;
-  addGame: (input: AddGameInput) => Game;
+  addGame: (input: AddGameInput) => Promise<Game | undefined>;
   updateGameStatus: (gameId: string, status: GameStatus) => void;
   selectPlaythrough: (gameId: string, playthroughId: string) => void;
   createPlaythrough: (input: CreatePlaythroughInput) => void;
@@ -69,9 +90,22 @@ interface MemoryKeeperContextValue {
   updateProfile: (updates: Partial<UserProfile>) => void;
   updatePreferences: (updates: Partial<AppPreferences>) => void;
   resetDemoData: () => void;
+  importLocalArchive: () => Promise<{
+    imported: boolean;
+    summary: Record<string, unknown>;
+  } | null>;
+  authMode: 'demo' | 'api';
+  isInitializing: boolean;
+  apiError: string | null;
+  clearApiError: () => void;
 }
 
 const MemoryKeeperContext = createContext<MemoryKeeperContextValue | null>(null);
+const API_MODE = import.meta.env.VITE_MEMORYKEEPER_MODE === 'api';
+
+function isProtectedRoute(route: AppRoute): boolean {
+  return !['landing', 'login', 'register'].includes(route.page);
+}
 
 function parseHashToRoute(hash: string, isAuthenticated: boolean): AppRoute {
   const cleaned = hash.replace(/^#\/?/, '');
@@ -84,12 +118,16 @@ function parseHashToRoute(hash: string, isAuthenticated: boolean): AppRoute {
   if (head === 'landing') return { page: 'landing' };
   if (head === 'login') return { page: 'login' };
   if (head === 'register') return { page: 'register' };
-  if (head === 'library') return { page: 'library' };
-  if (head === 'diary') return { page: 'diary' };
-  if (head === 'game' && parts[1]) return { page: 'game-detail', gameId: parts[1] };
-  if (head === 'activity') return { page: 'activity' };
-  if (head === 'profile') return { page: 'profile' };
-  if (head === 'settings') return { page: 'settings' };
+  if (head === 'library') return isAuthenticated ? { page: 'library' } : { page: 'landing' };
+  if (head === 'diary') return isAuthenticated ? { page: 'diary' } : { page: 'landing' };
+  if (head === 'game' && parts[1]) {
+    return isAuthenticated
+      ? { page: 'game-detail', gameId: parts[1] }
+      : { page: 'landing' };
+  }
+  if (head === 'activity') return isAuthenticated ? { page: 'activity' } : { page: 'landing' };
+  if (head === 'profile') return isAuthenticated ? { page: 'profile' } : { page: 'landing' };
+  if (head === 'settings') return isAuthenticated ? { page: 'settings' } : { page: 'landing' };
 
   return isAuthenticated ? { page: 'library' } : { page: 'landing' };
 }
@@ -349,17 +387,104 @@ function localizeProfileForDisplay(
   };
 }
 
+function emptyApiDatabase(database: ReturnType<typeof memoryKeeperRepository.loadDatabase>) {
+  return {
+    ...database,
+    games: [],
+    activities: [],
+    communityComments: [],
+    profile: {
+      ...database.profile,
+      id: '',
+      displayName: '',
+      nickname: '',
+      email: '',
+      bio: '',
+      favoriteGenre: '',
+      primaryPlatform: '',
+    },
+  };
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error
+    ? error.message
+    : 'Si è verificato un errore imprevisto.';
+}
+
 export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [db, setDb] = useState(() => memoryKeeperRepository.loadDatabase());
-  const [session, setSession] = useState<AuthSession>(() => authService.getSession());
-  const [route, setRoute] = useState<AppRoute>(() =>
-    parseHashToRoute(window.location.hash, authService.getSession().isAuthenticated)
+  const [db, setDb] = useState(() => {
+    const initial = memoryKeeperRepository.loadDatabase();
+    return API_MODE ? emptyApiDatabase(initial) : initial;
+  });
+  const [session, setSession] = useState<AuthSession>(() =>
+    API_MODE
+      ? {
+          isAuthenticated: false,
+          userId: '',
+          email: '',
+          displayName: '',
+          lastLoginAt: '',
+        }
+      : authService.getSession(),
   );
+  const [route, setRoute] = useState<AppRoute>(() =>
+    parseHashToRoute(
+      window.location.hash,
+      API_MODE ? false : authService.getSession().isAuthenticated,
+    ),
+  );
+  const [isInitializing, setIsInitializing] = useState(API_MODE);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const language: AppLanguage = db.preferences.language || 'it';
   const theme: AppTheme = db.preferences.theme || 'light';
+
+  useEffect(() => {
+    if (!API_MODE) return;
+    let active = true;
+
+    const initializeApiMode = async () => {
+      try {
+        const apiSession = await getApiSession();
+        if (!active) return;
+        if (!apiSession) {
+          setSession({
+            isAuthenticated: false,
+            userId: '',
+            email: '',
+            displayName: '',
+            lastLoginAt: '',
+          });
+          setRoute(parseHashToRoute(window.location.hash, false));
+          return;
+        }
+
+        const archive = await loadApiArchive(db.preferences);
+        if (!active) return;
+        setSession(toAuthSession(archive.user));
+        setDb((current) => ({
+          ...current,
+          games: archive.games,
+          activities: archive.activities,
+          communityComments: archive.communityComments,
+          profile: archive.profile,
+        }));
+        setRoute(parseHashToRoute(window.location.hash, true));
+      } catch (error) {
+        if (active) setApiError(errorMessage(error));
+      } finally {
+        if (active) setIsInitializing(false);
+      }
+    };
+
+    void initializeApiMode();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -426,27 +551,70 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, [session.isAuthenticated]);
 
-  const navigate = (nextRoute: AppRoute) => {
-    const targetHash = routeToHash(nextRoute);
+  const navigate = (nextRoute: AppRoute, allowUnauthenticated = false) => {
+    const resolvedRoute =
+      API_MODE &&
+      !session.isAuthenticated &&
+      !allowUnauthenticated &&
+      isProtectedRoute(nextRoute)
+        ? { page: 'login' as const }
+        : nextRoute;
+    const targetHash = routeToHash(resolvedRoute);
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash;
     }
-    setRoute(nextRoute);
+    setRoute(resolvedRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const applyApiArchive = (
+    archive: Awaited<ReturnType<typeof loadApiArchive>>,
+  ) => {
+    setDb((current) => ({
+      ...current,
+      games: archive.games,
+      activities: archive.activities,
+      communityComments: archive.communityComments,
+      profile: archive.profile,
+    }));
+    setSession(toAuthSession(archive.user));
+  };
+
+  const runApiAction = async (action: () => Promise<unknown>) => {
+    setApiError(null);
+    try {
+      await action();
+      applyApiArchive(await loadApiArchive(db.preferences));
+    } catch (error) {
+      setApiError(errorMessage(error));
+    }
+  };
+
+  const updateStoredPreferences = (updates: Partial<AppPreferences>) => {
+    const updated = memoryKeeperRepository.updatePreferences(updates);
+    if (API_MODE) {
+      setDb((current) => ({ ...current, preferences: updated.preferences }));
+    } else {
+      setDb(updated);
+    }
+  };
+
   const setLanguage = (nextLang: AppLanguage) => {
-    setDb(memoryKeeperRepository.updatePreferences({ language: nextLang }));
+    updateStoredPreferences({ language: nextLang });
   };
 
   const setTheme = (nextTheme: AppTheme) => {
-    setDb(memoryKeeperRepository.updatePreferences({ theme: nextTheme }));
+    updateStoredPreferences({ theme: nextTheme });
   };
 
   const t = <T,>(itValue: T, enValue: T): T =>
     pickLang(language, itValue, enValue);
 
   const loginDemo = (email?: string, displayName?: string) => {
+    if (API_MODE) {
+      navigate({ page: 'login' });
+      return;
+    }
     const nextSession = authService.loginDemo(email, displayName);
     setSession(nextSession);
     if (displayName?.trim()) {
@@ -460,6 +628,10 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const registerDemo = (displayName: string, email: string) => {
+    if (API_MODE) {
+      navigate({ page: 'register' });
+      return;
+    }
     const nextSession = authService.registerDemo(displayName, email);
     setSession(nextSession);
     const nickname =
@@ -477,27 +649,118 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     navigate({ page: 'library' });
   };
 
+  const login = async (email: string, password: string) => {
+    if (!API_MODE) {
+      loginDemo(email);
+      return;
+    }
+    setApiError(null);
+    try {
+      const nextSession = await loginWithApi(email, password);
+      setSession(nextSession);
+      applyApiArchive(await loadApiArchive(db.preferences));
+      navigate({ page: 'library' }, true);
+    } catch (error) {
+      setApiError(errorMessage(error));
+    }
+  };
+
+  const register = async (
+    displayName: string,
+    email: string,
+    password: string,
+  ) => {
+    if (!API_MODE) {
+      registerDemo(displayName, email);
+      return;
+    }
+    setApiError(null);
+    try {
+      const nextSession = await registerWithApi(displayName, email, password);
+      setSession(nextSession);
+      applyApiArchive(await loadApiArchive(db.preferences));
+      navigate({ page: 'library' }, true);
+    } catch (error) {
+      setApiError(errorMessage(error));
+    }
+  };
+
   const logout = () => {
+    if (API_MODE) {
+      void (async () => {
+        setApiError(null);
+        try {
+          await logoutFromApi();
+          setSession({
+            isAuthenticated: false,
+            userId: '',
+            email: '',
+            displayName: '',
+            lastLoginAt: '',
+          });
+          setDb((current) => emptyApiDatabase(current));
+          navigate({ page: 'landing' });
+        } catch (error) {
+          setApiError(errorMessage(error));
+        }
+      })();
+      return;
+    }
     const nextSession = authService.logout();
     setSession(nextSession);
     navigate({ page: 'landing' });
   };
 
-  const addGame = (input: AddGameInput): Game => {
+  const addGame = async (input: AddGameInput): Promise<Game | undefined> => {
+    if (API_MODE) {
+      setApiError(null);
+      if (
+        input.customCoverUrl &&
+        !/^https?:\/\//i.test(input.customCoverUrl)
+      ) {
+        setApiError(
+          t(
+            'In modalità account, le copertine personalizzate devono essere URL HTTP o HTTPS.',
+            'In account mode, custom covers must use an HTTP or HTTPS URL.',
+          ),
+        );
+        return undefined;
+      }
+      try {
+        const game = await addGameToApi(input);
+        applyApiArchive(await loadApiArchive(db.preferences));
+        return game;
+      } catch (error) {
+        setApiError(errorMessage(error));
+        return undefined;
+      }
+    }
     const nextDb = memoryKeeperRepository.addGame(input);
     setDb(nextDb);
     return nextDb.games[0];
   };
 
   const updateGameStatus = (gameId: string, status: GameStatus) => {
+    if (API_MODE) {
+      void runApiAction(() => updateGameStatusApi(gameId, status));
+      return;
+    }
     setDb(memoryKeeperRepository.updateGameStatus(gameId, status));
   };
 
   const selectPlaythrough = (gameId: string, playthroughId: string) => {
+    if (API_MODE) {
+      void runApiAction(() => selectPlaythroughApi(gameId, playthroughId));
+      return;
+    }
     setDb(memoryKeeperRepository.selectPlaythrough(gameId, playthroughId));
   };
 
   const createPlaythrough = (input: CreatePlaythroughInput) => {
+    if (API_MODE) {
+      void runApiAction(() => createPlaythroughApi(input));
+      return;
+    }
     setDb(memoryKeeperRepository.createPlaythrough(input));
   };
 
@@ -508,6 +771,17 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     nextGoal?: string,
     hoursPlayed?: number
   ) => {
+    if (API_MODE) {
+      void runApiAction(() =>
+        updatePlaythroughApi(
+          playthroughId,
+          whereILeftOff,
+          nextGoal,
+          hoursPlayed,
+        ),
+      );
+      return;
+    }
     setDb(
       memoryKeeperRepository.updateWhereILeftOff(
         gameId,
@@ -520,6 +794,10 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const addDiaryEntry = (input: AddDiaryEntryInput) => {
+    if (API_MODE) {
+      void runApiAction(() => addDiaryEntryApi(input));
+      return;
+    }
     setDb(memoryKeeperRepository.addDiaryEntry(input));
   };
 
@@ -528,6 +806,16 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     playthroughId: string,
     entryId: string
   ) => {
+    if (API_MODE) {
+      const entry = db.games
+        .find((game) => game.id === gameId)
+        ?.playthroughs.find((playthrough) => playthrough.id === playthroughId)
+        ?.entries.find((diaryEntry) => diaryEntry.id === entryId);
+      void runApiAction(() =>
+        updateDiaryEntryApi(entryId, { isPinned: !entry?.isPinned }),
+      );
+      return;
+    }
     setDb(memoryKeeperRepository.togglePinDiaryEntry(gameId, playthroughId, entryId));
   };
 
@@ -536,22 +824,38 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
     playthroughId: string,
     entryId: string
   ) => {
+    if (API_MODE) {
+      void runApiAction(() => deleteDiaryEntryApi(entryId));
+      return;
+    }
     setDb(memoryKeeperRepository.deleteDiaryEntry(gameId, playthroughId, entryId));
   };
 
   const addCommunityComment = (input: AddCommunityCommentInput) => {
+    if (API_MODE) {
+      void runApiAction(() => addCommentApi(input));
+      return;
+    }
     setDb(memoryKeeperRepository.addCommunityComment(input));
   };
 
   const updateProfile = (updates: Partial<UserProfile>) => {
+    if (API_MODE) {
+      void runApiAction(() => updateProfileApi(updates));
+      return;
+    }
     setDb(memoryKeeperRepository.updateProfile(updates));
   };
 
   const updatePreferences = (updates: Partial<AppPreferences>) => {
-    setDb(memoryKeeperRepository.updatePreferences(updates));
+    updateStoredPreferences(updates);
   };
 
   const resetDemoData = () => {
+    if (API_MODE) {
+      setApiError('I dati demo non possono essere ripristinati in modalità account.');
+      return;
+    }
     const currentLang = db.preferences.language;
     const fresh = memoryKeeperRepository.resetToDemoData();
     if (currentLang && currentLang !== fresh.preferences.language) {
@@ -560,6 +864,24 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
       setDb(fresh);
     }
   };
+
+  const importLocalArchive = async (): Promise<{
+    imported: boolean;
+    summary: Record<string, unknown>;
+  } | null> => {
+    if (!API_MODE) return null;
+    setApiError(null);
+    try {
+      const summary = await importLocalArchiveApi();
+      applyApiArchive(await loadApiArchive(db.preferences));
+      return summary;
+    } catch (error) {
+      setApiError(errorMessage(error));
+      return null;
+    }
+  };
+
+  const clearApiError = () => setApiError(null);
 
   const localizedGames = useMemo(
     () => localizeGamesForDisplay(db.games, language),
@@ -598,6 +920,8 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
       navigate,
       loginDemo,
       registerDemo,
+      login,
+      register,
       logout,
       addGame,
       updateGameStatus,
@@ -611,6 +935,11 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
       updateProfile,
       updatePreferences,
       resetDemoData,
+      importLocalArchive,
+      authMode: API_MODE ? 'api' : 'demo',
+      isInitializing,
+      apiError,
+      clearApiError,
     }),
     [
       localizedGames,
@@ -622,6 +951,8 @@ export const MemoryKeeperProvider: React.FC<{ children: React.ReactNode }> = ({
       theme,
       session,
       route,
+      isInitializing,
+      apiError,
     ]
   );
 

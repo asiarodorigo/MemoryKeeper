@@ -75,6 +75,7 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
     profile,
     preferences,
     language,
+    authMode,
     t,
     navigate,
     updateGameStatus,
@@ -999,23 +1000,32 @@ export const GameDetailPage: React.FC<GameDetailPageProps> = ({ gameId }) => {
                             </select>
                           </div>
 
-                          <div>
-                            <label className="block text-[11px] text-archive-muted">
+                          {authMode === 'demo' ? (
+                            <div>
+                              <label className="block text-[11px] text-archive-muted">
+                                {t(
+                                  'Oppure incolla URL immagine esterno (opzionale)',
+                                  'Or paste external image URL (optional)'
+                                )}
+                              </label>
+                              <input
+                                type="url"
+                                value={customScreenshotUrl}
+                                onChange={(e) =>
+                                  setCustomScreenshotUrl(e.target.value)
+                                }
+                                placeholder="https://..."
+                                className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
+                              />
+                            </div>
+                          ) : (
+                            <p className="self-end text-[11px] leading-relaxed text-archive-subtle">
                               {t(
-                                'Oppure incolla URL immagine esterno (opzionale)',
-                                'Or paste external image URL (optional)'
+                                'In modalità account puoi salvare la scena e la didascalia; il caricamento di immagini personali non è ancora disponibile.',
+                                'In account mode, you can save the scene and caption; uploading personal images is not available yet.',
                               )}
-                            </label>
-                            <input
-                              type="url"
-                              value={customScreenshotUrl}
-                              onChange={(e) =>
-                                setCustomScreenshotUrl(e.target.value)
-                              }
-                              placeholder="https://..."
-                              className="mt-1 w-full rounded-xl border border-white/10 bg-black/50 px-3 py-2 text-xs text-white focus:border-adaptive-primary focus:outline-none"
-                            />
-                          </div>
+                            </p>
+                          )}
 
                           <div className="sm:col-span-2">
                             <label className="block text-[11px] text-archive-muted">

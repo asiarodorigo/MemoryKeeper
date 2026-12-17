@@ -3,7 +3,7 @@ import { useMemoryKeeper } from '../../hooks/useMemoryKeeper';
 import { BrandLogo } from '../common/BrandLogo';
 
 export const PublicFooter: React.FC = () => {
-  const { navigate, loginDemo, t } = useMemoryKeeper();
+  const { navigate, loginDemo, authMode, t } = useMemoryKeeper();
 
   return (
     <footer className="border-t border-archive-border bg-archive-surface py-14 text-sm text-archive-muted">
@@ -39,15 +39,17 @@ export const PublicFooter: React.FC = () => {
                   {t('Vetrina Pubblica', 'Public Showcase')}
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => loginDemo()}
-                  className="transition hover:text-adaptive-primary"
-                >
-                  {t('Esplora Libreria Dimostrativa', 'Explore Demo Library')}
-                </button>
-              </li>
+              {authMode === 'demo' && (
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => loginDemo()}
+                    className="transition hover:text-adaptive-primary"
+                  >
+                    {t('Esplora Libreria Dimostrativa', 'Explore Demo Library')}
+                  </button>
+                </li>
+              )}
               <li>
                 <button
                   type="button"
@@ -71,19 +73,30 @@ export const PublicFooter: React.FC = () => {
 
           <div className="md:col-span-4">
             <h3 className="text-xs font-semibold uppercase tracking-widest text-white">
-              {t('Architettura & Privacy Locale', 'Architecture & Local Privacy')}
+              {authMode === 'api'
+                ? t('Account e archivio', 'Account and archive')
+                : t('Architettura & Privacy Locale', 'Architecture & Local Privacy')}
             </h3>
             <p className="mt-3 text-xs leading-relaxed text-archive-muted">
-              {t(
+              {authMode === 'api'
+                ? t(
+                    'Il tuo archivio è collegato a un account e salvato tramite il backend MemoryKeeper.',
+                    'Your archive is connected to an account and saved through the MemoryKeeper backend.',
+                  )
+                : t(
                 'Questo prototipo conserva tutti i tuoi ricordi, le partite multi-playthrough e le preferenze direttamente nel browser tramite ',
                 'This prototype stores all your memories, multi-playthrough runs, and preferences directly in your browser via '
-              )}
-              <code className="rounded bg-white/5 px-1.5 py-0.5 text-adaptive-primary">
-                localStorage
-              </code>
-              {t(
-                '. Nessun modulo rigido, nessuna pressione sociale.',
-                '. No rigid forms, no social pressure.'
+                  )}
+              {authMode === 'demo' && (
+                <>
+                  <code className="rounded bg-white/5 px-1.5 py-0.5 text-adaptive-primary">
+                    localStorage
+                  </code>
+                  {t(
+                    '. Nessun modulo rigido, nessuna pressione sociale.',
+                    '. No rigid forms, no social pressure.'
+                  )}
+                </>
               )}
             </p>
           </div>

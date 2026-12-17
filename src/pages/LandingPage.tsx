@@ -3,6 +3,7 @@ import {
   IconArrowRight,
   IconBookmark,
   IconCamera,
+  IconClose,
   IconCompass,
   IconFeather,
   IconLayers,
@@ -16,7 +17,15 @@ import { ScreenshotArt } from '../components/visuals/ScreenshotArt';
 import { useMemoryKeeper } from '../hooks/useMemoryKeeper';
 
 export const LandingPage: React.FC = () => {
-  const { navigate, loginDemo, session, t } = useMemoryKeeper();
+  const {
+    navigate,
+    loginDemo,
+    session,
+    authMode,
+    apiError,
+    clearApiError,
+    t,
+  } = useMemoryKeeper();
 
   const handleEnterApp = () => {
     if (session.isAuthenticated) {
@@ -31,6 +40,22 @@ export const LandingPage: React.FC = () => {
       <PublicNavbar />
 
       <main className="flex-1">
+        {apiError && (
+          <div
+            role="alert"
+            className="mx-auto mt-4 flex max-w-5xl items-start justify-between gap-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          >
+            <span>{apiError}</span>
+            <button
+              type="button"
+              onClick={clearApiError}
+              aria-label={t('Chiudi avviso', 'Dismiss alert')}
+              className="shrink-0 rounded p-0.5 text-red-200/80 transition hover:text-white"
+            >
+              <IconClose className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {/* HERO SCENOGRAFICA CON COMPOSIZIONE A LIVELLI */}
         <section className="relative overflow-hidden border-b border-archive-border pt-12 pb-20 lg:pt-20 lg:pb-28">
           <div
@@ -83,7 +108,9 @@ export const LandingPage: React.FC = () => {
                     className="mk-primary-button inline-flex items-center gap-2.5 rounded-xl border px-6 py-3.5 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
                   >
                     <span>
-                      {t('Apri l’Archivio Dimostrativo', 'Open Demo Archive')}
+                      {authMode === 'api'
+                        ? t('Accedi al tuo archivio', 'Sign in to your archive')
+                        : t('Apri l’Archivio Dimostrativo', 'Open Demo Archive')}
                     </span>
                     <IconArrowRight className="h-4 w-4" />
                   </button>

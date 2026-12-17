@@ -5,7 +5,7 @@ import { IconArrowRight } from '../common/Icons';
 import { LanguageSwitcher } from '../common/LanguageSwitcher';
 
 export const PublicNavbar: React.FC = () => {
-  const { navigate, session, loginDemo, t } = useMemoryKeeper();
+  const { navigate, session, loginDemo, authMode, t } = useMemoryKeeper();
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -80,17 +80,19 @@ export const PublicNavbar: React.FC = () => {
               >
                 {t('Registrati', 'Sign Up')}
               </button>
-              <button
-                type="button"
-                onClick={() => loginDemo()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-adaptive-strong bg-adaptive-surface px-3 py-2 text-xs font-medium text-adaptive-primary transition hover:bg-adaptive-surface sm:text-sm"
-                title={t(
-                  'Accedi subito al prototipo con i dati dimostrativi',
-                  'Enter the prototype immediately with demo data'
-                )}
-              >
-                <span>{t('Demo Rapida', 'Quick Demo')}</span>
-              </button>
+              {authMode === 'demo' && (
+                <button
+                  type="button"
+                  onClick={() => loginDemo()}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-adaptive-strong bg-adaptive-surface px-3 py-2 text-xs font-medium text-adaptive-primary transition hover:bg-adaptive-surface sm:text-sm"
+                  title={t(
+                    'Accedi subito al prototipo con i dati dimostrativi',
+                    'Enter the prototype immediately with demo data'
+                  )}
+                >
+                  <span>{t('Demo Rapida', 'Quick Demo')}</span>
+                </button>
+              )}
             </>
           )}
         </div>

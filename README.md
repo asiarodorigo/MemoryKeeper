@@ -1,291 +1,283 @@
-# MemoryKeeper — Archivio Personale della Memoria Videoludica
+# MemoryKeeper
 
-> *"Il diario si adatta al giocatore, non il giocatore al diario."*
+MemoryKeeper è un'applicazione per raccogliere i ricordi delle proprie esperienze con i videogiochi.
 
-Prototipo **frontend** (demo, senza backend) sviluppato in **React 18 + TypeScript + Vite + Tailwind CSS 3**, con estetica editoriale "pargamena", persistenza esclusivamente locale via `localStorage` e motore di tema adattivo.
+Permette di salvare:
 
----
+- i giochi della propria libreria;
+- le diverse partite o avventure iniziate nello stesso gioco;
+- il punto in cui ci si è fermati;
+- note, immagini, obiettivi e promemoria;
+- momenti importanti da rileggere più avanti.
 
-## Indice
+MemoryKeeper può funzionare in due modi:
 
-- [Descrizione del progetto](#descrizione-del-progetto)
-- [Requisiti](#requisiti)
-- [Come aprire il progetto](#come-aprire-il-progetto)
-- [Comandi npm](#comandi-npm)
-- [Struttura del repository](#struttura-del-repository)
-- [Funzionalità principali](#funzionalità-principali)
-- [Architettura](#architettura)
-- [Temi e design system](#temi-e-design-system)
-- [Internazionalizzazione](#internazionalizzazione)
-- [Persistenza e dati](#persistenza-e-dati)
-- [Test](#test)
-- [Documentazione di progetto](#documentazione-di-progetto)
-- [Note e limiti della demo](#note-e-limi-della-demo)
+- **Demo:** usa dati di esempio salvati nel browser. Non richiede un database.
+- **Account:** usa un server Node.js e un database PostgreSQL per registrazione, accesso e archivio personale.
 
----
+Il frontend è realizzato con React, TypeScript e Vite. Il backend usa Express e PostgreSQL.
 
-## Descrizione del progetto
+## Obiettivo del progetto
 
-**MemoryKeeper** è un archivio personale per la memoria videoludica: un diario strutturato attorno alle partite, pensato per conservare **ricordi, progressi, screenshot, note e contesto** di ogni titolo giocato, senza imporre al giocatore un metodo di annotazione rigido.
+MemoryKeeper vuole offrire ai videogiocatori un posto semplice dove raccogliere i ricordi delle proprie partite. Puoi organizzare le informazioni e ritrovarle facilmente quando vuoi riprendere un gioco.
 
-Il progetto è una **demo funzionale completa** di un frontend: dati, persistenza, sessione e contenuti sono dimostrativi e vivono interamente nel browser.
+## Il problema
 
-Il concept di fondo:
+I progressi, le immagini e gli appunti di un gioco spesso finiscono in posti diversi. Dopo una pausa, può essere difficile ricordare a che punto si era arrivati, cosa si stava facendo e quale obiettivo si voleva raggiungere.
 
-- **Multi-playthrough** — ogni titolo può avere più partite distinte (build, obiettivo, punto di ripresa) gestibili dalla barra laterale della scheda.
-- **Memoria tattile** — ogni ricordo può essere fissato come *bookmark* con il proprio contesto ("Dove mi ero fermato"), e riletto in form serif editoriale.
-- **Scrapbook** — screenshot e note si alternano in una timeline cronologica, non in un form con campi obbligatori.
-- **Tema adattivo** — caricando un'immagine personale, l'intera interfaccia (sidebar, bordi, card, pulsanti, landing e login) si sincronizza al colore dominante di quell'immagine.
+## La soluzione
 
----
+MemoryKeeper raccoglie in un unico posto la libreria dei giochi, le partite e un diario personale. Puoi aggiungere note, immagini, obiettivi e promemoria, e cercare le informazioni che ti aiutano a ricordare le tue avventure e a riprendere da dove avevi lasciato.
 
-## Requisiti
+## Cosa si può fare
 
-| Requisito | Versione | Note |
-| --- | --- | --- |
-| **Node.js** | ≥ 18 (consigliata 20 LTS) | Richiesto da Vite 5 |
-| **npm** | ≥ 9 |Incluso in Node.js 18+ |
-| Browser moderno | Chrome / Edge / Firefox / Safari recenti | Necessario `backdrop-filter`, `color-mix`, CSS custom properties |
+### Libreria dei giochi
 
-> Non serve alcun database, account o server: la demo è **100% client-side**.
+Nella libreria puoi:
 
----
+- cercare un gioco;
+- filtrare i giochi in base allo stato;
+- aggiungere un titolo alla raccolta;
+- scegliere la visualizzazione a copertine o quella editoriale;
+- aprire la scheda di un gioco.
+
+Ogni gioco può avere più partite. Per esempio, è possibile salvare due avventure diverse dello stesso titolo e passare dall'una all'altra.
+
+### Scheda gioco
+
+Nella scheda di un gioco trovi:
+
+- il nome e la copertina;
+- la partita selezionata;
+- la nota “Dove mi ero fermato”;
+- un obiettivo e un promemoria;
+- note ed immagini organizzate in ordine cronologico;
+- la cronologia delle attività;
+- i commenti della community.
+
+I commenti possono essere contrassegnati come spoiler. Il contenuto resta nascosto finché l'utente decide di mostrarlo.
+
+### Diario e attività
+
+- **Diario:** raccoglie tutte le note e gli appunti delle varie partite.
+- **Attività:** mostra gli ultimi eventi, sessioni, note e altre informazioni aggiunte.
+
+### Profilo e impostazioni
+
+Le impostazioni permettono di:
+
+- cambiare lingua tra italiano e inglese;
+- scegliere il tema chiaro o scuro;
+- personalizzare i colori usando un'immagine;
+- modificare come viene mostrata la libreria;
+- ripristinare i dati di esempio in modalità demo;
+- importare nell'account i dati demo salvati nel browser.
 
 ## Come aprire il progetto
 
-### 1. Ottenere i sorgenti
+### Requisiti
 
-```bash
-git clone <url-del-repository>
-cd MemoryKeeper
-```
+- Node.js 18 o più recente per il sito;
+- Node.js 20 o più recente per il server;
+- npm 9 o più recente;
+- Docker e Docker Compose per il database locale;
+- un browser moderno, come Chrome, Edge, Firefox o Safari.
 
-Se il progetto è già in locale, basta posizionarsi nella cartella che contiene `package.json`.
+Per provare la demo non servono Docker o un database.
 
-### 2. Installare le dipendenze
+### Avviare la demo
+
+1. Scarica o clona il progetto.
+2. Apri il terminale nella cartella che contiene `package.json`.
+3. Installa le dipendenze:
 
 ```bash
 npm install
 ```
 
-Il comando legge `package.json` e `package-lock.json` e popola `node_modules/`.
-
-### 3. Avviare il server di sviluppo
+4. Avvia il sito:
 
 ```bash
 npm run dev
 ```
 
-Vite stampa l'URL locale: apri **http://localhost:5173** nel browser. Il server esegue l'HMR: le modifiche al codice vengono applicate immediatamente senza ricaricare la pagina.
+5. Apri nel browser l'indirizzo mostrato da Vite, normalmente:
 
-### 4. In Visual Studio / VS Code
-
-1. Apri la cartella del progetto (`File → Open Folder…`).
-2. Apri il terminale integrato (`Ctrl+` / `Ctrl+Shift+`).
-3. Esegui `npm install` e poi `npm run dev`.
-4. Clicca l'indirizzo `http://localhost:5173/` mostrato nel terminale.
-
-### 5. Build di produzione
-
-```bash
-npm run build     # typecheck + bundle in dist/
-npm run preview   # serve dist/ localmente per la verifica
+```text
+http://localhost:5173
 ```
 
-### 6. Accesso alla demo
+Quando modifichi i file del progetto durante lo sviluppo, la pagina si aggiorna automaticamente.
 
-La vetrina pubblica (`LandingPage`) è aperta. Usa **"Prova tutte le viste dal vivo"** oppure il pulsante di login per entrare con la **Demo 1-Click**: la sessione dimostrativa è già pronta, non serve registrarsi.
+### Avviare il sito con account e database
 
----
+1. Copia `.env.example` in `.env` e imposta una password locale per PostgreSQL.
+2. Copia `server/.env.example` in `server/.env`. Aggiorna `DATABASE_URL` con la stessa password e imposta `SESSION_SECRET` usando una stringa casuale di almeno 32 caratteri.
+3. Installa le dipendenze del sito e del server:
 
-## Comandi npm
+   ```bash
+   npm install
+   npm run server:install
+   ```
 
-| Comando | Cosa fa |
+4. Avvia il database:
+
+   ```bash
+   docker compose up -d db
+   ```
+
+5. Crea le tabelle:
+
+   ```bash
+   npm run db:migrate
+   ```
+
+6. In `.env`, imposta `VITE_MEMORYKEEPER_MODE=api` e `VITE_API_BASE_URL=http://localhost:3001/api`.
+7. Avvia il server in un terminale:
+
+   ```bash
+   npm run server:dev
+   ```
+
+8. Avvia il sito in un secondo terminale:
+
+   ```bash
+   npm run dev
+   ```
+
+Apri l'indirizzo mostrato da Vite, di solito `http://localhost:5173`. Riavvia Vite dopo aver cambiato le variabili `VITE_`.
+
+Per i dettagli sul database, le migrazioni e i test d'integrazione, consulta [docs/backend-setup.md](docs/backend-setup.md).
+
+### Visual Studio Code
+
+1. Apri la cartella del progetto in VS Code.
+2. Apri il terminale con Ctrl+` oppure Ctrl+Shift+`.
+3. Segui i passaggi per la modalità demo o per la modalità account.
+4. Clicca l'indirizzo mostrato nel terminale.
+
+## Comandi disponibili
+
+| Comando | Servizio |
 | --- | --- |
-| `npm run dev` | Avvia il server di sviluppo Vite con HMR su `http://localhost:5173` |
-| `npm run build` | Esegue `tsc --noEmit` e genera il bundle di produzione in `dist/` |
-| `npm run typecheck` | Verifica i tipi TypeScript senza emettere file |
-| `npm run preview` | Serve localmente la build di produzione |
-| `npm test` | Esegue la suite di test Vitest una sola volta |
-| `npm run test:watch` | Esegue Vitest in modalità watch |
+| `npm run dev` | Avvia il sito in modalità sviluppo |
+| `npm run build` | Controlla il codice e crea la versione pronta per la pubblicazione |
+| `npm run build:all` | Crea le versioni pronte del sito e del server |
+| `npm run typecheck` | Controlla gli errori nei tipi TypeScript |
+| `npm run preview` | Mostra sul computer la versione pubblicata |
+| `npm test` | Avvia i test automatici una volta |
+| `npm run test:watch` | Avvia i test e li aggiorna quando cambia il codice |
+| `npm run server:test` | Avvia i test del server |
+| `npm run server:test:integration` | Verifica le API con un database di test configurato |
+| `npm run db:migrate` | Crea o aggiorna le tabelle del database |
 
----
+## Struttura principale
 
-## Struttura del repository
-
-```
+```text
 MemoryKeeper/
-├── index.html                 # Entry HTML, font Google (Newsreader + Plus Jakarta Sans)
-├── package.json               # Dipendenze e script npm
-├── tailwind.config.js         # Token Tailwind (archive.* e adaptive.*) → CSS custom properties
-├── postcss.config.js          # Pipeline PostCSS
-├── tsconfig.json              # Configurazione TypeScript strict
-├── vite.config.ts             # Configurazione Vite
 ├── src/
-│   ├── main.tsx               # Bootstrap React
-│   ├── App.tsx                # Router basato su hash + guscio .app-shell
-│   ├── index.css              # Design system, temi Pergamena/Dark, motore adattivo
-│   ├── types/domain.ts        # Tipi di dominio (Game, DiaryEntry, CommunityComment, …)
-│   ├── data/demoData.ts       # Dataset dimostrativo (7 titoli, commenti community, attività)
-│   ├── i18n/translations.ts   # Etichette IT/EN e traduzioni dei contenuti demo
-│   ├── services/
-│   │   ├── repository.ts      # Persistenza localStorage + backfill + reset
-│   │   └── authService.ts     # Sessione dimostrativa su localStorage
-│   ├── hooks/useMemoryKeeper.tsx   # Context provider: stato, routing, preferenze, tema adattivo
-│   ├── utils/adaptiveTheme.ts      # Motore di tema adattivo (canvas 32×32 → CSS tokens)
-│   ├── components/
-│   │   ├── common/            # BrandLogo, Icons, LanguageSwitcher, ThemeToggle, StatusBadge, LightboxModal
-│   │   ├── layout/            # AppLayout (sidebar a capsule), PublicNavbar, PublicFooter
-│   │   ├── modals/            # AddGameModal, NewPlaythroughModal
-│   │   └── visuals/           # GameCoverArt (SVG 2:3), ScreenshotArt (scene illustrate)
-│   └── pages/                 # Landing, Auth, Library, GameDetail, Diary, Activity, Profile, Settings
-├── docs/superpowers/
-│   ├── specs/                 # Specifiche di progetto
-│   └── plans/                 # Piani di implementazione
-├── MemoryKeeper.docx          # Documento di progetto
-└── progetto-09-libero.pdf     # Brief di progetto
+│   ├── components/       # Parti riutilizzabili dell'interfaccia
+│   ├── data/             # Giochi, note e contenuti dimostrativi
+│   ├── hooks/            # Stato condiviso e gestione della navigazione
+│   ├── i18n/             # Testi italiano e inglese
+│   ├── pages/            # Pagine principali del sito
+│   ├── services/         # Salvataggio locale e collegamento alle API
+│   ├── utils/            # Funzioni per i colori e il tema
+│   ├── App.tsx           # Collegamento tra pagine e stato
+│   └── index.css         # Aspetto generale e temi
+├── server/               # API, autenticazione e accesso al database
+├── database/             # Script iniziali per PostgreSQL
+├── docs/                 # Istruzioni e documenti del progetto
+├── docker-compose.yml    # Database locale per Docker
+├── index.html
+├── package.json
+├── MemoryKeeper.docx
+└── progetto-09-libero.pdf
 ```
 
----
+## Come funziona
 
-## Funzionalità principali
+Il codice usa queste parti principali:
 
-### Vetrina e autenticazione
-- **Landing page** editoriale a livelli, con anteprima live delle funzioni chiave.
-- **Login / Registrazione** dimostrativi, con accesso **Demo 1-Click**.
-- **Header e footer pubblici** separati dal guscio applicativo.
+- **Pagine:** mostrano il contenuto, come la libreria, il diario e le impostazioni.
+- **Componenti:** piccoli elementi riutilizzabili, come pulsanti, icone e finestre.
+- **Stato condiviso:** conserva dati come la lingua, il tema e la partita selezionata.
+- **Modalità demo:** legge e modifica i dati nel `localStorage` del browser.
+- **Modalità account:** invia i dati al server, che li salva in PostgreSQL.
+- **Contenuti demo:** forniscono giochi, note e commenti già pronti da utilizzare.
 
-### Libreria
-- **Modalità Poster 2:3** — griglia di copertine verticali con hover e bordo che assume il colore del titolo.
-- **Vista Editoriale** — anteprima affiancata del box *"Dove mi ero fermato"*.
-- **Ricerca live** e **filtri per stato**, **Ambient Glow** dinamico sul titolo in hover.
-- **Modale *Aggiungi gioco*** con template di titoli suggeriti.
+La navigazione usa l'indirizzo dopo `#`, per esempio `#/library` e `#/diary`.
 
-### Scheda del singolo gioco (`GameDetailPage`)
-- **Hero cinematografico** con palette dedotta dall'artwork.
-- **Selettore Multi-Playthrough** per passare fra partite diverse dello stesso titolo.
-- **Box *"Dove mi ero fermato"*** modificabile inline, con promemoria e obiettivo.
-- **Diario / Scrapbook** in timeline: note, eventi, reminder, lore e screenshot con **Lightbox** a schermo intero.
-- **Note della community / Commenti dei giocatori** con **sistema anti-spoiler**:
-  - checkbox *«Contiene spoiler»* e campo opzionale di contesto (es. *"Atto 2"*, *"Boss finale"*);
-  - i commenti spoiler restano illeggibili (`blur(7px)` + `user-select: none`) finché non vengono sbloccati;
-  - overlay con lucchetto e pulsante **«Potrebbe contenere spoiler · Visualizzare comunque?»**;
-  - **dialog di conferma** dedicato con *«Annulla»* / *«Mostra commento»*;
-  - dopo lo sblocco, sfocatura rimossa in transizione e pulsante **«Nascondi di nuovo»**.
-- **Cronologia attività** del titolo e pannello *«Consiglio d'archivio»*.
+## Dove sono salvati i dati
 
-### Diario, Attività, Profilo, Impostazioni
-- **Diario** unificato di tutte le partite, con ricerca e filtro per categoria.
-- **Attività** — feed cronologico filtrabile per sessioni, eventi, note manuali e fonti esterne dimostrative.
-- **Profilo** — modifica di nome, nickname, bio, genere preferito, piattaforma e palette avatar.
-- **Impostazioni** — lingua IT/EN, tema chiaro/scuro, Ambient Glow, tipografia serif, modalità predefinita della libreria, **personalizzazione del tema con immagine**, privacy, account esterni e **ripristino dei dati dimostrativi**.
+In modalità demo i dati sono salvati nel browser, nella chiave:
 
----
-
-## Architettura
-
-```
-App.tsx
- └── MemoryKeeperProvider (useMemoryKeeper.tsx)   ← stato, routing hash, preferenze, tema adattivo
-      ├── AppLayout  (sidebar a capsule + contenuto)
-      │    └── pages/*
-      ├── LandingPage / AuthPage
-      └── service layer
-           └── LocalStorageMemoryKeeperRepository (repository.ts)  ← unica fonte di verità persistita
-                └── demoData.ts (dataset iniziale) + backfill automatico
+```text
+memorykeeper_archive_db_v1
 ```
 
-Principi adottati:
+Puoi cancellare questa chiave dagli strumenti per sviluppatori del browser per riportare la demo alle impostazioni iniziali. In modalità account, i dati dell'archivio sono salvati nel database PostgreSQL.
 
-- **Unica fonte di verità** — il provider possiede lo stato; i componenti ricevono dati e azioni dal context.
-- **Repository pattern** — la UI non conosce `localStorage`; tutto passa da `MemoryKeeperRepository`.
-- **Routing hash-based** — `useMemoryKeeper` traduce `#/library`, `#/game/:id`, `#/diary`… in route tipizzate, senza librerie esterne.
-- **CSS custom properties come design system** — i token (`--accent-primary`, `--bg-surface`, `--border-hairline`, …) sono l'unico canale tra tema e componenti.
-- **Override locali** — le pagine che devono mantenere un colore specifico (es. la palette del singolo titolo) impostano variabili inline su un elemento discendente, che vanno sempre a vincere sui token globali.
+Nella modalità demo, il pulsante **“Ripristina dati demo”** ricrea i dati di esempio. In modalità account, **Impostazioni** permette di importare una volta i dati locali: l'importazione non cancella la copia nel browser.
 
----
+## Tema e colori
 
-## Temi e design system
+MemoryKeeper offre due temi:
 
-I token vivono in `src/index.css` e sono esposti a Tailwind in `tailwind.config.js`:
+- **Pergamena:** chiaro e caldo;
+- **Scuro:** colori scuri per usare l'app con meno luce.
 
-| Token | Significato |
-| --- | --- |
-| `--bg-primary`, `--bg-surface`, `--bg-elevated`, `--bg-card` | Superfici di base |
-| `--text-primary`, `--text-secondary`, `--text-muted` | Testo con contrasto verificato |
-| `--border-glass`, `--border-glass-strong`, `--border-memory` | Bordi e divisori |
-| `--accent-primary`, `--accent-primary-fg` | **Colore principale e testo a contrasto automatico** |
-| `--bg-sidebar`, `--bg-main-tint` | Tinta della sidebar e velo sull'area principale |
-| `--border-hairline`, `--border-strong` | Bordi coordinati al tema adattivo |
-| `--adaptive-image-url`, `--adaptive-opacity`, `--adaptive-blur` | Immagine di sfondo personalizzata |
+È anche possibile scegliere un'immagine. L'app analizza i colori principali dell'immagine e li usa per personalizzare la pagina.
 
-### Adaptive Theme Engine
+La personalizzazione può essere applicata:
 
-`src/utils/adaptiveTheme.ts` implementa il motore di tema adattivo:
+- a tutta l'app; oppure
+- soltanto alle pagine interne.
 
-1. `applyAdaptiveThemeFromImage(imageUrl)` carica l'immagine su un `<canvas>` **off-screen 32×32**, ne analizza i pixel **escludendo bianco puro, nero puro e pixel quasi grigi**, e ricava il **colore dominante vivo**.
-2. Da quel colore deriva i token: `--accent-primary` (colore pieno), `--accent-primary-fg` (`#FFFFFF` o `#1A1715` scelto dalla **luminanza relativa WCAG**, per garantire leggibilità), `--bg-sidebar` (alpha `0.16`), `--bg-main-tint` (`0.08`), `--bg-surface` / `--bg-card` (`0.12`), `--border-hairline` (`0.25`) e `--border-strong` (`0.40`).
-3. I token vengono scritti su `document.documentElement.style` e ricalcolati automaticamente al **mount** (sfondo salvato in `localStorage`), a ogni **nuova immagine** e a ogni cambio di intensità/sfocatura.
-4. `clearAdaptiveTheme()` rimuove tutte le proprietà inline: al **reset** o alla rimozione dell'immagine l'app torna pulitamente a **Pergamena** o **Dark**.
+Ogni gioco può anche conservare una palette propria nella propria scheda.
 
-Classi semantiche disponibili: `mk-sidebar`, `mk-main-tint`, `mk-surface`, `mk-note-card`, `mk-bookmark-card`, `mk-primary-button`, `mk-filter-active`.
+## Lingue
 
-> La **palette per-titolo** (colore dominante di ciascun gioco) resta **sempre prioritaria** nella scheda del singolo titolo: l'override è locale e vince sui token globali.
+È possibile passare dall'italiano all'inglese dall'interfaccia.
 
----
-
-## Internazionalizzazione
-
-- Interruttore **IT / EN** disponibile in sidebar, header mobile e vetrina pubblica.
-- L'interfaccia, i messaggi di sistema e i contenuti dimostrativi (titoli, partite, note, attività e commenti community) vengono tradotti quando si passa all'inglese.
-- **I testi scritti dall'utente non vengono tradotti automaticamente**: restano nella lingua in cui sono stati inseriti.
-- Etichette e dizionari: `src/i18n/translations.ts`.
-
----
-
-## Persistenza e dati
-
-- Persistenza **solo nel browser**, chiave `localStorage`: `memorykeeper_archive_db_v1`.
-- Il **repository** esegue un **backfill automatico** all'avvio: se mancano dati introdotti da versioni successive (copertine, palette, commenti community, preferenze), vengono ricostruiti **senza perdere i dati già salvati**.
-- Il pulsante **«Ripristina dati demo»** in Impostazioni ricrea il dataset iniziale (titoli, partite, note, attività, commenti community).
-- Per ripartire da zero: pulsante di reset, oppure cancellare la chiave `memorykeeper_archive_db_v1` dalla DevTools del browser.
-
----
+I testi scritti dall'utente non vengono tradotti automaticamente. Restano nella lingua in cui sono stati inseriti.
 
 ## Test
 
-Suite **Vitest** (19 test in 4 file) a copertura del motore di tema adattivo e dei commenti community:
+I test controllano soprattutto:
+
+- la personalizzazione dei colori;
+- i colori di sfondo e di testo;
+- la gestione degli spoiler;
+- i dati e le traduzioni dei commenti.
+
+Per eseguirli:
 
 ```bash
 npm test
 ```
 
-| File | Copertura |
-| --- | --- |
-| `src/utils/adaptiveTheme.test.ts` | Estrazione del colore dominante, esclusione di bianco/nero/grigi, luminanza, scelta del foreground, generazione dei token, applicazione/rimozione sul DOM, allineamento dello schema delle `<select>` native |
-| `src/utils/adaptiveTheme.lifecycle.test.ts` | Contratto di cancellazione dei risultati asincroni superati |
-| `src/utils/adaptiveTheme.source.test.ts` | Presenza dell'override per-titolo e dei contratti CSS/JSX del tema adattivo |
-| `src/utils/communityComments.test.ts` | Dati demo, traduzioni IT/EN, backfill e persistenza dei commenti |
+Per eseguire anche i test del server:
 
----
+```bash
+npm run server:test
+```
 
-## Documentazione di progetto
+I test d'integrazione richiedono un database separato. Consulta [docs/backend-setup.md](docs/backend-setup.md) prima di eseguirli.
 
-| Documento | Contenuto |
-| --- | --- |
-| `MemoryKeeper.docx` | Documento di progetto |
-| `progetto-09-libero.pdf` | Brief di progetto |
-| `docs/superpowers/specs/2026-12-01-memorykeeper-design.md` | Specifica di design del progetto |
-| `docs/superpowers/plans/2026-12-01-memorykeeper-plan.md` | Piano di implementazione iniziale |
-| `docs/superpowers/specs/2026-12-14-adaptive-theme-engine-design.md` | Specifica dell'Adaptive Theme Engine |
-| `docs/superpowers/plans/2026-12-14-adaptive-theme-engine.md` | Piano di implementazione del motore di tema |
+## Note importanti
 
----
+- In modalità demo, accesso e registrazione sono simulati e i dati restano nel browser.
+- In modalità account, le credenziali sono gestite dal server e le sessioni usano cookie protetti.
+- L'importazione dei dati locali è disponibile una sola volta per account e non cancella la copia nel browser.
+- In modalità account, il caricamento di screenshot personali non è ancora disponibile. Le immagini e i collegamenti agli screenshot non vengono trasferiti durante l'importazione.
+- Non inserire password o credenziali reali nei file `.env.example`. I file `.env` non vanno condivisi o caricati su Git.
+- Il backend può funzionare in locale senza credenziali cloud. Le funzioni di archiviazione immagini richiedono un servizio Storage configurato.
 
-## Note e limiti della demo
+## Documenti del progetto
 
-- **Nessun backend**: login, profilo, salvataggi e commenti sono simulati lato client. I "commenti della community" sono dati dimostrativi locali, non una chat reale.
-- **Dati dimostrativi**: titoli, autori, recensioni e immagini remote di copertina sono di esempio.
-- **Le `<select>` native** seguono il tema tramite `color-scheme` e `--native-option-bg` / `--native-option-fg`.
-- **Il tema adattivo è globale** per impostazione predefinita (landing e login inclusi); l'opzione *"Applica a tutta MemoryKeeper"* può essere disattivata per limitare l'effetto all'area app.
-- **Il repository Git** principale è `Sviluppo`; `main` non viene usata per il lavoro corrente.
+- `MemoryKeeper.docx`: documento descrittivo del progetto.
+- `progetto-09-libero.pdf`: consegna o brief iniziale.
+- `docs/superpowers/specs/`: specifiche delle principali funzionalità.
+- `docs/superpowers/plans/`: piani di sviluppo.
+- `docs/backend-setup.md`: istruzioni per avviare e verificare il backend.

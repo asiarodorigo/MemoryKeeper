@@ -28,7 +28,16 @@ interface NavItem {
 }
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
-  const { route, navigate, profile, logout, t, preferences } = useMemoryKeeper();
+  const {
+    route,
+    navigate,
+    profile,
+    logout,
+    t,
+    preferences,
+    apiError,
+    clearApiError,
+  } = useMemoryKeeper();
   const [tabletCollapsed, setTabletCollapsed] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const customTheme = preferences.customTheme;
@@ -316,7 +325,25 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
       {/* CONTENUTO + FOOTER */}
       <div className="relative flex-1 min-w-0 flex flex-col">
         <div className="mk-main-tint relative z-10 flex flex-1 flex-col min-w-0">
-          <main className="flex-1 min-w-0">{children}</main>
+          <main className="flex-1 min-w-0">
+            {apiError && (
+              <div
+                role="alert"
+                className="mx-auto mt-4 flex max-w-5xl items-start justify-between gap-4 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+              >
+                <span>{apiError}</span>
+                <button
+                  type="button"
+                  onClick={clearApiError}
+                  aria-label={t('Chiudi avviso', 'Dismiss alert')}
+                  className="shrink-0 rounded p-0.5 text-red-200/80 transition hover:text-white"
+                >
+                  <IconClose className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {children}
+          </main>
           <footer className="mk-sidebar w-full border-t border-archive-border bg-archive-surface/90 backdrop-blur-sm py-5 text-center text-sm text-archive-muted">
             {t('MemoryKeeper — Un posto per i tuoi ricordi.', 'MemoryKeeper — Un posto per i tuoi ricordi.')}
           </footer>

@@ -6,10 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:all": "npm run build && npm run server:build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run src",
+    "test:watch": "vitest src",
+    "test:all": "npm test && npm run server:test",
+    "server:install": "npm --prefix server install",
+    "server:dev": "npm --prefix server run dev",
+    "server:build": "npm --prefix server run build",
+    "server:typecheck": "npm --prefix server run typecheck",
+    "server:test": "npm --prefix server test",
+    "server:test:integration": "npm --prefix server run test:integration",
+    "db:migrate": "npm --prefix server run db:migrate"
   },
   "dependencies": {
     "react": "^18.3.1",

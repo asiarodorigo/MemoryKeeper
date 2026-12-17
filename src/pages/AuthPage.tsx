@@ -9,24 +9,51 @@ interface AuthPageProps {
 }
 
 export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
-  const { navigate, loginDemo, registerDemo, profile, t } = useMemoryKeeper();
+  const {
+    navigate,
+    loginDemo,
+    registerDemo,
+    login,
+    register,
+    profile,
+    authMode,
+    isInitializing,
+    apiError,
+    clearApiError,
+    t,
+  } = useMemoryKeeper();
   const [displayName, setDisplayName] = useState(
     mode === 'login' ? profile.displayName : ''
   );
   const [email, setEmail] = useState(
     mode === 'login' ? profile.email : ''
   );
-  const [password, setPassword] = useState('••••••••••••');
+  const [password, setPassword] = useState(
+    authMode === 'api' ? '' : '••••••••••••',
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === 'login') {
-      loginDemo(email || profile.email, displayName || profile.displayName);
-    } else {
-      registerDemo(
-        displayName.trim() || t('Viaggiatore dell’Archivio', 'Archive Traveler'),
-        email.trim() || 'player@memorykeeper.local'
-      );
+    clearApiError();
+    setIsSubmitting(true);
+    try {
+      if (authMode === 'api') {
+        if (mode === 'login') {
+          await login(email.trim(), password);
+        } else {
+          await register(displayName.trim(), email.trim(), password);
+        }
+      } else if (mode === 'login') {
+        loginDemo(email || profile.email, displayName || profile.displayName);
+      } else {
+        registerDemo(
+          displayName.trim() || t('Viaggiatore dell’Archivio', 'Archive Traveler'),
+          email.trim() || 'player@memorykeeper.local',
+        );
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -57,7 +84,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           <div className="inline-flex items-center gap-1.5 rounded-full border border-adaptive-strong bg-adaptive-surface px-3 py-1 text-[11px] font-medium text-adaptive-primary">
             <IconSparkle className="h-3.5 w-3.5" />
             <span>
-              {t('Accesso Dimostrativo Istantaneo', 'Instant Demo Access')}
+              {authMode === 'api'
+                ? t('Accesso al tuo account', 'Sign in to your account')
+                : t('Accesso Dimostrativo Istantaneo', 'Instant Demo Access')}
             </span>
           </div>
 
@@ -69,16 +98,20 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           <p className="mt-2 text-sm text-archive-muted">
             {mode === 'login'
               ? t(
-                  'Accedi per ritrovare le tue partite, i tuoi appunti in serif e i punti di ripresa salvati.',
-                  'Sign in to access your playthroughs, serif diary notes, and saved resume points.'
+                  'Accedi per ritrovare le tue partite, i tuoi appunti e i punti di ripresa salvati.',
+                  'Sign in to access your playthroughs, diary notes, and saved resume points.'
                 )
               : t(
-                  'Crea un profilo locale dimostrativo. Tutti i dati restano salvati nel tuo browser.',
-                  'Create a local demo profile. All data stays persisted in your browser.'
+                  authMode === 'api'
+                    ? 'Crea un account per salvare il tuo archivio online.'
+                    : 'Crea un profilo dimostrativo. I dati restano salvati nel tuo browser.',
+                  authMode === 'api'
+                    ? 'Create an account to save your archive online.'
+                    : 'Create a demo profile. Your data stays saved in this browser.',
                 )}
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={(event) => void handleSubmit(event)} className="mt-6 space-y-4">
             {mode === 'register' && (
               <div>
                 <label
@@ -90,6 +123,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 <input
                   id="auth-name"
                   type="text"
+                  required={authMode === 'api'}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Valerio Moretti"
@@ -108,6 +142,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <input
                 id="auth-email"
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="valerio.moretti@memorykeeper.local"
@@ -120,23 +155,36 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 htmlFor="auth-password"
                 className="block text-xs font-medium text-slate-300"
               >
-                {t('Chiave d’archivio (Simulata)', 'Archive Passkey (Simulated)')}
+                {authMode === 'api'
+                  ? t('Password', 'Password')
+                  : t('Chiave d’archivio (Simulata)', 'Archive Passkey (Simulated)')}
               </label>
               <input
                 id="auth-password"
                 type="password"
+                required={authMode === 'api'}
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white focus:border-adaptive-primary focus:outline-none"
               />
             </div>
 
+            {apiError && (
+              <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-200">
+                {apiError}
+              </p>
+            )}
+
             <button
               type="submit"
+              disabled={isSubmitting || isInitializing}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl mk-primary-button border px-5 py-3 text-sm font-semibold shadow-[0_0_32px_-6px_var(--accent-primary)] transition hover:brightness-110"
             >
               <span>
-                {mode === 'login'
+                {isInitializing
+                  ? t('Caricamento…', 'Loading…')
+                  : mode === 'login'
                   ? t('Entra nella Libreria', 'Enter Your Library')
                   : t('Crea Archivio ed Entra', 'Create Archive & Enter')}
               </span>
@@ -144,7 +192,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </button>
           </form>
 
-          <div className="mt-5 border-t border-white/10 pt-5">
+          {authMode === 'demo' && <div className="mt-5 border-t border-white/10 pt-5">
             <button
               type="button"
               onClick={() => loginDemo()}
@@ -155,7 +203,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 '1-Click Quick Sign In with demo profile (Valerio Moretti)'
               )}
             </button>
-          </div>
+          </div>}
 
           <p className="mt-6 text-center text-xs text-archive-muted">
             {mode === 'login' ? (
@@ -187,8 +235,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
 
       <footer className="text-center text-xs text-archive-subtle">
         {t(
-          'Autenticazione simulata per il prototipo MemoryKeeper • Stato persistito in localStorage',
-          'Simulated authentication for the MemoryKeeper prototype • State persisted in localStorage'
+          authMode === 'api'
+            ? 'Accesso protetto al tuo archivio MemoryKeeper.'
+            : 'Autenticazione simulata • Stato salvato in questo browser.',
+          authMode === 'api'
+            ? 'Secure access to your MemoryKeeper archive.'
+            : 'Demo authentication • Data saved in this browser.',
         )}
       </footer>
     </div>
