@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import type { Express } from 'express';
+import pg from 'pg';
 import request from 'supertest';
 import type { Agent } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const testDatabaseUrl = process.env.MEMORYKEEPER_TEST_DATABASE_URL;
-const integration = describe.skipIf(!testDatabaseUrl);
 
-integration('authentication API', () => {
+describe('authentication API', () => {
   let app: Express;
   let pool: typeof import('../database/pool.js').pool;
   const createdUserIds: string[] = [];
@@ -19,14 +19,49 @@ integration('authentication API', () => {
     }
 
     const parsedUrl = new URL(testDatabaseUrl);
-    if (!/(^|[_-])test([_-]|$)/i.test(parsedUrl.pathname)) {
-      throw new Error('Integration tests require a database name containing "test".');
-    }
     if (
-      process.env.DATABASE_URL &&
-      new URL(process.env.DATABASE_URL).toString() === parsedUrl.toString()
+      !['postgres:', 'postgresql:'].includes(parsedUrl.protocol) ||
+      parsedUrl.pathname !== '/memorykeeper_test' ||
+      !['localhost', '127.0.0.1', '::1'].includes(parsedUrl.hostname)
     ) {
-      throw new Error('The integration database must not be the configured app database.');
+      throw new Error(
+        'Integration tests require the local memorykeeper_test PostgreSQL database.',
+      );
+    }
+
+    const testClient = new pg.Client({
+      connectionString: testDatabaseUrl,
+      connectionTimeoutMillis: 5_000,
+    });
+    let connected = false;
+    try {
+      await testClient.connect();
+      connected = true;
+      const result = await testClient.query<{
+        database_name: string;
+        has_migrations: boolean;
+        has_users: boolean;
+        has_archive_imports: boolean;
+      }>(`
+        SELECT
+          current_database() AS database_name,
+          to_regclass('public.schema_migrations') IS NOT NULL AS has_migrations,
+          to_regclass('public.users') IS NOT NULL AS has_users,
+          to_regclass('public.archive_imports') IS NOT NULL AS has_archive_imports
+      `);
+      const database = result.rows[0];
+      if (
+        database?.database_name !== 'memorykeeper_test' ||
+        !database.has_migrations ||
+        !database.has_users ||
+        !database.has_archive_imports
+      ) {
+        throw new Error(
+          'The test database schema is not ready; run npm run db:migrate:test.',
+        );
+      }
+    } finally {
+      if (connected) await testClient.end();
     }
 
     process.env.NODE_ENV = 'test';
@@ -34,6 +69,7 @@ integration('authentication API', () => {
     process.env.SESSION_SECRET = 'test-only-session-secret-never-used-outside-tests';
     process.env.CORS_ORIGIN = 'http://localhost:5173';
     process.env.SUPABASE_URL = '';
+    process.env.SUPABASE_DATABASE_URL = '';
     process.env.SUPABASE_SERVICE_ROLE_KEY = '';
 
     const [serverModule, databaseModule] = await Promise.all([
@@ -45,22 +81,46 @@ integration('authentication API', () => {
   });
 
   afterAll(async () => {
-    if (createdUserIds.length > 0) {
-      await pool.query(
-        `DELETE FROM auth_sessions
-         WHERE sess->>'userId' = ANY($1::text[])`,
-        [createdUserIds],
-      );
-      await pool.query('DELETE FROM users WHERE id = ANY($1::uuid[])', [
-        createdUserIds,
-      ]);
+    if (!pool) return;
+    try {
+      const associatedGames =
+        createdUserIds.length > 0
+          ? await pool.query<{ game_id: string }>(
+              'SELECT DISTINCT game_id FROM user_games WHERE user_id = ANY($1::uuid[])',
+              [createdUserIds],
+            )
+          : { rows: [] };
+      const gameIds = [
+        ...new Set([
+          ...createdGameIds,
+          ...associatedGames.rows.map((row) => row.game_id),
+        ]),
+      ];
+
+      if (createdUserIds.length > 0) {
+        await pool.query(
+          `DELETE FROM auth_sessions
+           WHERE sess->>'userId' = ANY($1::text[])`,
+          [createdUserIds],
+        );
+        await pool.query('DELETE FROM users WHERE id = ANY($1::uuid[])', [
+          createdUserIds,
+        ]);
+      }
+      if (gameIds.length > 0) {
+        await pool.query(
+          `DELETE FROM games AS game
+           WHERE game.id = ANY($1::uuid[])
+             AND NOT EXISTS (
+               SELECT 1 FROM user_games
+               WHERE user_games.game_id = game.id
+             )`,
+          [gameIds],
+        );
+      }
+    } finally {
+      await pool.end();
     }
-    if (createdGameIds.length > 0) {
-      await pool.query('DELETE FROM games WHERE id = ANY($1::uuid[])', [
-        createdGameIds,
-      ]);
-    }
-    if (pool) await pool.end();
   });
 
   async function getCsrfToken(agent: Agent): Promise<string> {
@@ -84,6 +144,16 @@ integration('authentication API', () => {
     createdUserIds.push(user.id);
     return user;
   }
+
+  it('reports the API and database as healthy', async () => {
+    await request(app)
+      .get('/api/health')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.data.status).toBe('ok');
+        expect(body.data.database).toBe('ok');
+      });
+  });
 
   it('requires a CSRF token before accepting account creation', async () => {
     const agent = request.agent(app);

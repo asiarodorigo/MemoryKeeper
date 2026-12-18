@@ -8,3 +8,15 @@ dist/
 server/.env
 server/.env.*
 !server/.env.example
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+server/.env
+server/.env.*
+!server/.env.example
+
+# Dependencies and build files
+node_modules/
+dist/

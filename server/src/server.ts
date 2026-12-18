@@ -40,7 +40,11 @@ app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || config.corsOrigins.includes(origin)) {
+      if (!origin) {
+        callback(null, false);
+        return;
+      }
+      if (config.corsOrigins.includes(origin)) {
         callback(null, true);
         return;
       }
@@ -95,7 +99,7 @@ app.use('/api', notFoundHandler);
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, '0.0.0.0', () => {
     console.info(`MemoryKeeper API listening on port ${config.port}`);
   });
 

@@ -1,15 +1,17 @@
-import pg from 'pg';
 import { config } from '../config/env.js';
+import { createPool, getSupabaseSslOptions } from './poolFactory.js';
+import { getSupabaseSessionPoolerConnectionString } from './supabaseDatabaseUrl.js';
 
-const { Pool } = pg;
+const databaseUrl = new URL(config.databaseUrl);
+const requiresVerifiedSupabaseTls =
+  config.nodeEnv === 'production' ||
+  databaseUrl.hostname.endsWith('.pooler.supabase.com');
+const connectionString = requiresVerifiedSupabaseTls
+  ? getSupabaseSessionPoolerConnectionString(config.databaseUrl, 'DATABASE_URL')
+  : config.databaseUrl;
+const ssl = requiresVerifiedSupabaseTls ? getSupabaseSslOptions() : undefined;
 
-export const pool = new Pool({
-  connectionString: config.databaseUrl,
-  ssl: config.nodeEnv === 'production' ? { rejectUnauthorized: true } : undefined,
-  max: 10,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
-});
+export const pool = createPool(connectionString, ssl);
 
 pool.on('error', (error) => {
   console.error('Unexpected PostgreSQL pool error', error);
