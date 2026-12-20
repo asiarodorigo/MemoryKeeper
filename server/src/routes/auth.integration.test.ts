@@ -6,6 +6,7 @@ import type { Agent } from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const testDatabaseUrl = process.env.MEMORYKEEPER_TEST_DATABASE_URL;
+const frontendOrigin = 'https://memorykeeper-app.onrender.com';
 
 describe('authentication API', () => {
   let app: Express;
@@ -67,7 +68,7 @@ describe('authentication API', () => {
     process.env.NODE_ENV = 'test';
     process.env.DATABASE_URL = testDatabaseUrl;
     process.env.SESSION_SECRET = 'test-only-session-secret-never-used-outside-tests';
-    process.env.CORS_ORIGIN = 'http://localhost:5173';
+    process.env.CORS_ORIGIN = frontendOrigin;
     process.env.SUPABASE_URL = '';
     process.env.SUPABASE_DATABASE_URL = '';
     process.env.SUPABASE_SERVICE_ROLE_KEY = '';
@@ -167,13 +168,31 @@ describe('authentication API', () => {
       .expect(403);
   });
 
+  it('allows credentialed preflight requests from the deployed frontend', async () => {
+    await request(app)
+      .options('/api/auth/register')
+      .set('Origin', frontendOrigin)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'content-type,x-csrf-token')
+      .expect(204)
+      .expect('Access-Control-Allow-Origin', frontendOrigin)
+      .expect('Access-Control-Allow-Credentials', 'true');
+  });
+
   it('registers, verifies, logs in, and logs out using an HttpOnly session cookie', async () => {
     const email = `${randomUUID()}@example.test`;
     const password = 'a-long-test-password';
     const agent = request.agent(app);
-    const registrationCsrf = await getCsrfToken(agent);
+    const csrfResponse = await agent
+      .get('/api/auth/csrf')
+      .set('Origin', frontendOrigin)
+      .expect(200)
+      .expect('Access-Control-Allow-Origin', frontendOrigin)
+      .expect('Access-Control-Allow-Credentials', 'true');
+    const registrationCsrf = csrfResponse.body.data.csrfToken as string;
     const registration = await agent
       .post('/api/auth/register')
+      .set('Origin', frontendOrigin)
       .set('x-csrf-token', registrationCsrf)
       .send({ email, password, displayName: 'Test Player' })
       .expect(201);
